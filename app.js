@@ -1,0 +1,426 @@
+import { evaluate, bestPartition, MAX_WEIGHINGS } from './engine.js';
+import { objectArt as renderObjectArt } from './art.js';
+import { dateKey, nextResetAt, previousDateKey, formatDailyDate, generateDaily } from './daily.js';
+import { readProgress, writeProgress, serializeRun, restoreRun, recordCompletion, getStats, shouldAdoptRun, PROGRESS_KEY } from './progress.js';
+import { attachDrag } from './drag.js';
+
+const $ = (id) => document.getElementById(id);
+const objectArt = (name) => renderObjectArt(name, 'object-art');
+const esc = (value) => String(value).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+let storage;
+try { storage = localStorage; } catch { storage = { getItem: () => null, setItem: () => { throw new Error('Storage unavailable'); } }; }
+let progress = readProgress(storage);
+let state, audioContext, weighingTimer, toastTimer, drag;
+let feedbackAttempt = null;
+let generation = 0;
+let warnedAboutStorage = false;
+let resetAt = nextResetAt();
+let soundEnabled = true;
+try { soundEnabled = (storage.getItem('balance-sound') ?? storage.getItem('balance-draft-sound')) !== 'off'; } catch {}
+
+function tone(frequency, duration = .12, volume = .035, delay = 0, type = 'sine') {
+  if (!soundEnabled) return;
+  try {
+    audioContext ||= new (window.AudioContext || window.webkitAudioContext)();
+    if (audioContext.state === 'suspended') audioContext.resume().catch(() => {});
+    const start = audioContext.currentTime + delay;
+    const oscillator = audioContext.createOscillator();
+    const gain = audioContext.createGain();
+    oscillator.type = type;
+    oscillator.frequency.setValueAtTime(frequency, start);
+    gain.gain.setValueAtTime(0, start);
+    gain.gain.linearRampToValueAtTime(volume, start + .012);
+    gain.gain.exponentialRampToValueAtTime(.0001, start + duration);
+    oscillator.connect(gain); gain.connect(audioContext.destination);
+    oscillator.start(start); oscillator.stop(start + duration + .02);
+  } catch { /* Sound is optional when an audio context is unavailable. */ }
+}
+function sound(kind) {
+  if (kind === 'place') { tone(420, .07, .025); tone(660, .08, .02, .035); }
+  if (kind === 'weigh') [170, 205, 240].forEach((f, i) => tone(f, .1, .02, i * .18));
+  if (kind === 'miss') { tone(230, .18, .025); tone(185, .22, .02, .1); }
+  if (kind === 'win') [523, 659, 784, 1046].forEach((f, i) => tone(f, .3, .03, i * .085));
+}
+function updateSoundButton() {
+  $('sound-button').setAttribute('aria-label', soundEnabled ? 'Turn sound off' : 'Turn sound on');
+  $('sound-button').setAttribute('aria-pressed', String(soundEnabled));
+  $('sound-button').innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>${soundEnabled ? '<path d="M15 8c2 2 2 6 0 8m3-11c4 4 4 10 0 14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>' : '<path d="m16 9 5 6m0-6-5 6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>'}</svg>`;
+}
+const round = () => state.puzzle.rounds[state.roundIndex];
+const editable = () => !!state && ['arrange', 'feedback'].includes(state.phase);
+const formatWeight = (g) => g >= 1000 ? `${Number((g / 1000).toFixed(2))} kg` : `${g} g`;
+const direction = (result) => result.heavier ? `${result.heavier === 'left' ? 'Left' : 'Right'} side heavier` : 'Perfectly balanced';
+const difference = (result) => `${(result.imbalance * 100).toFixed(1).replace(/\.0$/, '')}% out of balance`;
+function toast(message) {
+  clearTimeout(toastTimer);
+  $('toast').textContent = message;
+  $('toast').classList.add('visible');
+  toastTimer = setTimeout(() => $('toast').classList.remove('visible'), 3300);
+}
+function refreshProgress() {
+  const latest = readProgress(storage);
+  // Keep an in-memory completion usable when storage is disabled or full.
+  progress = {schema:1, runs:{...progress.runs, ...latest.runs}, completions:{...progress.completions, ...latest.completions}};
+}
+function adoptSavedRun(announce = false) {
+  if (!state || state.mode !== 'daily') return false;
+  const saved = restoreRun(progress.runs[state.puzzle.key], state.puzzle.key);
+  if (!shouldAdoptRun(state, saved)) return false;
+  cancelPending();
+  state = saved;
+  const completed = progress.completions[state.puzzle.key];
+  if (completed || state.phase === 'finished') {
+    if (completed) state.results = completed.results;
+    state.phase = 'finished'; state.roundIndex = 2;
+    showFinish(false);
+  } else {
+    const settling = state.phase === 'weighing';
+    mountRound();
+    if (settling) settleWeighing(false);
+  }
+  if (announce) toast('Your latest progress from another tab is ready.');
+  return true;
+}
+function persist() {
+  if (state.mode !== 'daily') return;
+  refreshProgress();
+  if (adoptSavedRun(true)) return;
+  const saved = serializeRun(state);
+  if (!saved) return;
+  progress.runs[state.puzzle.key] = saved;
+  const keep = new Set(Object.keys(progress.runs).sort().slice(-8).concat(state.puzzle.key));
+  for (const key of Object.keys(progress.runs)) if (!keep.has(key)) delete progress.runs[key];
+  if (!writeProgress(storage, progress) && !warnedAboutStorage) {
+    warnedAboutStorage = true;
+    $('save-status').textContent = 'Saving is unavailable in this browser. Keep this tab open to finish.';
+    toast('Your browser cannot save progress. Keep this tab open.');
+  }
+}
+function recordDaily() {
+  if (state.mode !== 'daily' || state.results.length !== 3) return;
+  refreshProgress();
+  recordCompletion(progress, state.puzzle, state.results, new Date().toISOString());
+}
+function setFeedback(title, copy, kind = '', score = null) {
+  $('feedback').className = `feedback${kind ? ` is-${kind}` : ''}`;
+  $('feedback-title').textContent = title;
+  $('feedback-copy').textContent = copy;
+  $('feedback-mark').textContent = kind === 'good' ? '✓' : kind === 'miss' ? '!' : kind === 'weighing' ? '⋯' : '✦';
+  $('feedback-score').innerHTML = score === null ? '' : `${score}<small> / 100</small>`;
+}
+function tilt(result = null) {
+  const angle = result ? (result.heavier === 'right' ? 1 : -1) * Math.min(12.5, result.imbalance * 46) : 0;
+  const rad = angle * Math.PI / 180;
+  const dx = 228 * (1 - Math.cos(rad));
+  const dy = 228 * Math.sin(rad);
+  $('scale-beam').style.transform = `rotate(${angle}deg)`;
+  $('left-assembly').style.transform = `translate(${dx}px,${-dy}px)`;
+  $('right-assembly').style.transform = `translate(${-dx}px,${dy}px)`;
+  $('left-pan').style.left = `${(172 + dx) / 8}%`;
+  $('right-pan').style.left = `${(628 - dx) / 8}%`;
+  $('left-pan').style.top = `${(126 - dy) / 3.7}%`;
+  $('right-pan').style.top = `${(126 + dy) / 3.7}%`;
+}
+function burst() {
+  if (reducedMotion.matches) return;
+  const colors = ['#a6ce6c','#e9a18c','#b4a1d3','#f2ce78','#6c9e87'];
+  $('celebration').innerHTML = Array.from({length:24}, (_, i) => `<i class="confetti" style="background:${colors[i % colors.length]};--x:${Math.sin(i * 2.4) * (100 + i * 4)}px;--y:${-40 + Math.cos(i * 1.7) * 100}px;--r:${i * 49}deg;animation-delay:${i % 5 * 20}ms"></i>`).join('');
+}
+function updateToolbar() {
+  $('daily-number').textContent = `DAILY #${state.puzzle.number}`;
+  $('daily-date').textContent = formatDailyDate(state.puzzle.key).replace(/\s\d{4}$/, '');
+  $('daily-date').setAttribute('aria-label', formatDailyDate(state.puzzle.key));
+  $('round-label').textContent = `Round ${state.roundIndex + 1} of 3`;
+  $('round-dots').innerHTML = state.puzzle.rounds.map((r, i) => `<span class="round-dot ${i < state.roundIndex ? 'done' : i === state.roundIndex ? 'current' : ''}" aria-label="Round ${i+1}${i < state.roundIndex ? ' complete' : i === state.roundIndex ? ' current' : ''}"></span>`).join('');
+  if (!warnedAboutStorage) $('save-status').textContent = 'Your daily progress saves on this device.';
+  updateClock();
+}
+function buildShelf() {
+  $('object-shelf').innerHTML = round().items.map((item) => `<article class="object-card" data-item="${item.id}" draggable="false" title="${esc(item.detail)}"><span class="drag-grip" aria-hidden="true">⠿</span>${objectArt(item.art)}<div class="object-name">${esc(item.name)}</div><div class="object-detail">${esc(item.detail)}</div><div class="object-weight" id="weight-${item.id}">weight hidden</div><div class="placement-controls" role="group" aria-label="Place ${esc(item.name)}"><button type="button" class="side-button" data-item="${item.id}" data-side="left" aria-label="Put ${esc(item.name)} on the left" aria-pressed="false">Left</button><button type="button" class="side-button" data-item="${item.id}" data-side="right" aria-label="Put ${esc(item.name)} on the right" aria-pressed="false">Right</button></div></article>`).join('');
+}
+function renderPlacement() {
+  const revealing = state.phase === 'revealed';
+  for (const item of round().items) {
+    const card = document.querySelector(`.object-card[data-item="${item.id}"]`);
+    card.dataset.side = state.placements[item.id] || '';
+    card.querySelectorAll('.side-button').forEach((button) => {
+      button.setAttribute('aria-pressed', String(state.placements[item.id] === button.dataset.side));
+      button.disabled = !editable();
+    });
+    $(`weight-${item.id}`).textContent = revealing ? formatWeight(item.grams) : 'weight hidden';
+    $(`weight-${item.id}`).className = `object-weight${revealing ? ' revealed' : ''}`;
+  }
+  for (const side of ['left', 'right']) {
+    const items = round().items.filter((item) => state.placements[item.id] === side);
+    $(`${side}-pan`).dataset.count = items.length;
+    $(`${side}-items`).innerHTML = items.length ? items.map((item) => `<button type="button" class="pan-object" data-item="${item.id}" data-side="${side === 'left' ? 'right' : 'left'}" aria-label="Move ${esc(item.name)} to the ${side === 'left' ? 'right' : 'left'}" title="${esc(item.name)} · drag or tap to swap" ${!editable() ? 'disabled' : ''}>${objectArt(item.art)}</button>`).join('') : '<span class="empty-pan">Drop here</span>';
+    const mass = items.reduce((sum, item) => sum + item.grams, 0);
+    $(`${side}-label`).innerHTML = `${side.toUpperCase()} <span>${revealing ? formatWeight(mass) : `${items.length} object${items.length === 1 ? '' : 's'}`}</span>`;
+  }
+  $('clear-button').disabled = !editable() || !Object.keys(state.placements).length;
+}
+function renderHistory() {
+  $('attempt-history').innerHTML = Array.from({length:MAX_WEIGHINGS}, (_, index) => {
+    const attempt = state.attempts[index];
+    if (!attempt) return `<div class="attempt-slot placeholder"><span>Weighing ${index+1}</span><span style="margin-top:7px;opacity:.6">Still to come</span></div>`;
+    if (state.phase === 'weighing' && index === state.attempts.length - 1) return `<div class="attempt-slot placeholder"><span>Weighing ${index+1}</span><span style="margin-top:7px">Finding the balance…</span></div>`;
+    const group = (side) => round().items.filter((item) => attempt.placements[item.id] === side).map((item) => objectArt(item.art)).join('');
+    const isBest = state.best === attempt;
+    return `<button type="button" class="attempt-slot filled${isBest ? ' best' : ''}" data-attempt="${index}" ${!editable() ? 'disabled' : ''} aria-label="Weighing ${index+1}, ${direction(attempt)}, ${attempt.score} out of 100. Restore arrangement."><span class="attempt-head">${isBest ? 'BEST · ' : ''}TRY ${index+1}<strong>${attempt.score}<small>/100</small></strong></span><span class="attempt-direction">${attempt.balanced ? (attempt.gapGrams === 0 ? 'Exactly level!' : 'Balanced!') : direction(attempt)}</span><span class="attempt-pair"><span class="attempt-group">${group('left')}</span><span>·</span><span class="attempt-group">${group('right')}</span></span></button>`;
+  }).join('');
+}
+function renderActions() {
+  const remaining = MAX_WEIGHINGS - state.attempts.length;
+  $('weighing-count').textContent = state.phase === 'revealed' ? `${state.attempts.length} weighing${state.attempts.length === 1 ? '' : 's'} used` : `${remaining} weighing${remaining === 1 ? '' : 's'} left`;
+  $('reveal-actions').hidden = state.phase !== 'revealed';
+  if (state.phase === 'revealed') {
+    $('weigh-button').disabled = false;
+    $('weigh-button-label').textContent = state.roundIndex === 2 ? 'See my results' : 'Next round';
+    $('action-hint').textContent = state.showingSolution ? 'One exact solution. Your score stays the same.' : `Your best: ${state.best.score}/100. Every round has a perfect split.`;
+    $('shelf-label').textContent = 'THE WEIGHT REVEAL';
+    return;
+  }
+  $('shelf-label').textContent = 'YOUR SIX OBJECTS';
+  $('weigh-button-label').textContent = state.phase === 'weighing' ? 'Weighing…' : state.attempts.length ? 'Weigh again' : 'Weigh it';
+  const result = evaluate(round().items, state.placements);
+  const duplicate = result.valid && state.attempts.some((attempt) => attempt.signature === result.signature);
+  $('weigh-button').disabled = state.phase === 'weighing' || !result.valid || duplicate;
+  const unplaced = round().items.filter((item) => !state.placements[item.id]).length;
+  $('action-hint').textContent = state.phase === 'weighing' ? 'A moment of truth…' : unplaced ? `Place ${unplaced === 6 ? 'all 6' : `the last ${unplaced}`} object${unplaced === 1 ? '' : 's'} to weigh.` : !result.valid ? 'Each side needs at least one object.' : duplicate ? 'You’ve tried this split. Move an object to test a new one.' : state.attempts.length ? `${remaining} weighing${remaining === 1 ? '' : 's'} left. Your best score is safe.` : 'Ready when you are. You have 3 weighings.';
+}
+function initialFeedback() {
+  tilt();
+  $('scale-status').textContent = state.attempts.length ? 'READY FOR YOUR NEXT GUESS' : 'THE SCALES ARE WAITING';
+  // Keep the clue from the arrangement being edited, including a restored try.
+  // A reloaded draft falls back to the latest committed try and labels it explicitly.
+  feedbackAttempt = state.attempts.includes(feedbackAttempt) ? feedbackAttempt : state.attempts.at(-1) || null;
+  setFeedback(
+    feedbackAttempt ? `Try ${state.attempts.indexOf(feedbackAttempt) + 1}: ${direction(feedbackAttempt)}.` : 'Make both sides weigh the same.',
+    feedbackAttempt ? 'Previous result. Weigh again to test your changes.' : 'Drag or tap Left / Right. Any split, with at least 1 on each side.'
+  );
+}
+function showAttemptFeedback(attempt, restored = false) {
+  feedbackAttempt = attempt;
+  tilt(attempt);
+  $('scale-status').textContent = restored ? 'YOUR EARLIER ARRANGEMENT' : `${attempt.heavier.toUpperCase()} SIDE IS HEAVIER`;
+  const remaining = MAX_WEIGHINGS - state.attempts.length;
+  setFeedback(`${direction(attempt)}.`, restored ? 'Your earlier arrangement is back. Adjust it to try a new split.' : `${difference(attempt)}. Try a swap. ${remaining} weighing${remaining === 1 ? '' : 's'} left.`, 'miss', attempt.score);
+}
+function showRevealFeedback() {
+  const result = state.best;
+  tilt(result);
+  $('scale-status').textContent = result.balanced ? (result.gapGrams === 0 ? 'PERFECTLY LEVEL' : 'BALANCE FOUND') : 'YOUR BEST ARRANGEMENT';
+  const title = result.gapGrams === 0 ? 'Not a gram between them.' : result.balanced ? 'Balance found. Round cleared.' : result.score >= 85 ? 'A good instinct. Just a little off.' : 'A little heavier than expected.';
+  const copy = result.gapGrams === 0 ? `Exactly ${formatWeight(result.leftGrams)} on each side. Beautiful.` : result.balanced ? 'Within 4% of the total weight. Exact balance earns 100.' : `${formatWeight(result.gapGrams)} between the sides. The weights below explain why.`;
+  setFeedback(title, copy, result.balanced ? 'good' : 'miss', result.score);
+}
+function newState(puzzle) {
+  return {mode:'daily',puzzle,roundIndex:0,placements:{},attempts:[],best:null,phase:'arrange',results:[],showingSolution:false,startedAt:Date.now()};
+}
+function cancelPending() { generation += 1; clearTimeout(weighingTimer); drag?.cancel(); }
+function mountRound() {
+  $('game-main').hidden = false;
+  $('finish-screen').hidden = true;
+  $('round-title').textContent = round().title;
+  $('solution-button').textContent = 'Show a perfect split';
+  $('celebration').innerHTML = '';
+  updateToolbar(); buildShelf();
+  if (state.phase === 'revealed') { state.placements = {...state.best.placements}; state.showingSolution = false; showRevealFeedback(); }
+  else if (state.phase === 'feedback') {
+    const signature = evaluate(round().items, state.placements).signature;
+    showAttemptFeedback(state.attempts.find((a) => a.signature === signature) || state.attempts.at(-1), true);
+  } else initialFeedback();
+  renderPlacement(); renderHistory(); renderActions();
+}
+function loadDaily() {
+  cancelPending(); refreshProgress();
+  const key = dateKey();
+  state = restoreRun(progress.runs[key], key) || newState(generateDaily(key));
+  const completed = progress.completions[key];
+  if (completed) { state.results = completed.results; state.phase = 'finished'; state.roundIndex = 2; showFinish(false); return; }
+  if (state.phase === 'finished') { recordDaily(); persist(); showFinish(false); return; }
+  const settling = state.phase === 'weighing';
+  mountRound();
+  if (settling) settleWeighing(false); else persist();
+}
+function nextRound() {
+  cancelPending();
+  state.roundIndex += 1;
+  Object.assign(state, {placements:{},attempts:[],best:null,phase:'arrange',showingSolution:false});
+  mountRound(); persist();
+  window.scrollTo({top:0,behavior:reducedMotion.matches ? 'instant' : 'smooth'});
+}
+function place(id, side) {
+  if (!editable() || !round().items.some((item) => item.id === id) || !['left','right'].includes(side) || state.placements[id] === side) return;
+  state.placements[id] = side;
+  state.phase = 'arrange';
+  initialFeedback(); renderPlacement(); renderHistory(); renderActions(); persist(); sound('place');
+}
+function revealRound(celebrate = true) {
+  state.phase = 'revealed';
+  state.placements = {...state.best.placements};
+  state.showingSolution = false;
+  if (state.results.length === state.roundIndex) state.results.push({roundId:round().id,title:round().title,score:state.best.score,attempts:state.attempts.length,balanced:state.best.balanced,exact:state.best.gapGrams === 0});
+  showRevealFeedback(); renderPlacement(); renderHistory(); renderActions(); recordDaily(); persist();
+  if (celebrate && state.best.balanced) { burst(); sound('win'); }
+}
+function settleWeighing(playSound = true) {
+  const attempt = state.attempts.at(-1);
+  if (!attempt) return;
+  if (attempt.balanced || state.attempts.length === MAX_WEIGHINGS) {
+    revealRound(playSound);
+    if (playSound && !attempt.balanced) sound('miss');
+  } else {
+    state.phase = 'feedback';
+    showAttemptFeedback(attempt); renderPlacement(); renderHistory(); renderActions(); persist();
+    if (playSound) sound('miss');
+  }
+}
+function weigh() {
+  if (state.mode === 'daily') { refreshProgress(); if (adoptSavedRun(true)) return; }
+  if (state.phase === 'revealed') {
+    if (state.roundIndex < 2) nextRound();
+    else { state.phase = 'finished'; recordDaily(); persist(); showFinish(true); }
+    return;
+  }
+  if (!editable()) return;
+  if (state.mode === 'daily') {
+    refreshProgress();
+    if (progress.completions[state.puzzle.key]) { loadDaily(); toast('This daily was already completed in another tab.'); return; }
+  }
+  const result = evaluate(round().items, state.placements);
+  if (!result.valid || state.attempts.length >= MAX_WEIGHINGS || state.attempts.some((a) => a.signature === result.signature)) return;
+  drag.cancel();
+  const attempt = {...result,placements:{...state.placements}};
+  state.attempts.push(attempt);
+  if (!state.best || attempt.score > state.best.score || (attempt.score === state.best.score && attempt.gapGrams < state.best.gapGrams)) state.best = attempt;
+  state.phase = 'weighing';
+  const currentGeneration = generation;
+  setFeedback('The moment of truth…', 'Let’s see where the weight lands.', 'weighing');
+  $('scale-status').textContent = 'WEIGHING YOUR INSTINCT';
+  renderPlacement(); renderHistory(); renderActions(); persist(); sound('weigh'); tilt(result);
+  weighingTimer = setTimeout(() => { if (currentGeneration === generation) settleWeighing(true); }, reducedMotion.matches ? 140 : 1000);
+}
+function restore(index) {
+  if (!editable() || !state.attempts[index]) return;
+  drag.cancel();
+  const attempt = state.attempts[index];
+  state.placements = {...attempt.placements}; state.phase = 'feedback';
+  showAttemptFeedback(attempt, true); renderPlacement(); renderActions(); persist();
+}
+function showSolution() {
+  if (state.phase !== 'revealed') return;
+  state.showingSolution = !state.showingSolution;
+  const result = state.showingSolution ? bestPartition(round().items) : state.best;
+  state.placements = {...result.placements};
+  tilt(result);
+  $('solution-button').textContent = state.showingSolution ? 'Back to my best split' : 'Show a perfect split';
+  $('scale-status').textContent = state.showingSolution ? 'ONE PERFECT SOLUTION' : 'YOUR BEST ARRANGEMENT';
+  setFeedback(state.showingSolution ? 'Here’s the sweet spot.' : 'Your best arrangement.', state.showingSolution ? `Exactly ${formatWeight(result.leftGrams)} on each side. Your earned score stays ${state.best.score}.` : `${formatWeight(result.gapGrams)} between the sides.`, state.showingSolution || result.balanced ? 'good' : 'miss', state.best.score);
+  renderPlacement(); renderActions();
+}
+function showFinish(playSound = false) {
+  drag?.cancel();
+  $('game-main').hidden = true;
+  $('finish-screen').hidden = false;
+  const total = state.results.reduce((sum, r) => sum + r.score, 0);
+  const tries = state.results.reduce((sum, r) => sum + r.attempts, 0);
+  const exact = state.results.filter((r) => r.exact).length;
+  $('finish-eyebrow').textContent = `DAILY #${state.puzzle.number} · ${formatDailyDate(state.puzzle.key).toUpperCase()}`;
+  $('finish-title').textContent = total === 300 ? 'Perfectly in balance.' : total >= 280 ? 'A steady hand.' : total >= 240 ? 'You’ve got a feel for it.' : 'Finding your balance.';
+  $('finish-copy').textContent = total === 300 ? 'Three perfect splits. Nicely weighed up.' : 'A little intuition. A few good swaps. Three rounds complete.';
+  $('final-score').textContent = total;
+  $('finish-facts').textContent = `${tries} weighings · ${exact} exact balance${exact === 1 ? '' : 's'}`;
+  $('finish-rounds').innerHTML = state.results.map((r, i) => `<div class="finish-round"><span>ROUND ${i+1}</span><h3>${esc(r.title)}</h3><strong>${r.score}<span style="font-size:13px;color:#637b70"> / 100</span></strong><p>${r.attempts} weighing${r.attempts === 1 ? '' : 's'} · ${r.exact ? 'Exact' : r.balanced ? 'Balanced' : 'Completed'}</p></div>`).join('');
+  const stats = getStats(progress, dateKey());
+  $('finish-streak').textContent = stats.currentStreak;
+  $('finish-streak-label').textContent = `day${stats.currentStreak === 1 ? '' : 's'} in a row`;
+  $('copy-status').textContent = '';
+  updateClock();
+  $('finish-title').focus({preventScroll:true});
+  if (playSound) { sound('win'); window.scrollTo({top:0,behavior:reducedMotion.matches ? 'instant' : 'smooth'}); }
+}
+function updateClock() {
+  const now = new Date();
+  if (now >= resetAt) resetAt = nextResetAt(now);
+  const seconds = Math.max(0, Math.ceil((resetAt - now) / 1000));
+  const hours = Math.floor(seconds / 3600);
+  const minutes = Math.floor(seconds % 3600 / 60);
+  $('next-daily-countdown').textContent = [hours, minutes, seconds % 60].map((n) => String(n).padStart(2, '0')).join(':');
+  $('return-label').textContent = 'NEW DAILY IN';
+  $('footer-clock').textContent = `Next daily in ${hours}h ${String(minutes).padStart(2,'0')}m`;
+  $('footer-clock').title = 'A new challenge at midnight Melbourne time, shared worldwide.';
+  if (!state) return;
+  const today = dateKey(now);
+  const newDailyReady = state.puzzle.key !== today;
+  const todayComplete = !!progress.completions[today];
+  $('new-day-banner').hidden = !newDailyReady;
+  if (state.phase === 'finished') {
+    $('continue-button').hidden = !newDailyReady;
+    $('continue-button').textContent = todayComplete ? 'View today’s result' : 'Play today’s daily';
+    $('finish-note').textContent = newDailyReady ? 'A fresh daily has arrived. Your previous result is saved.' : 'That’s today’s Tiltally. Share your score and come back tomorrow.';
+    if (newDailyReady) {
+      $('return-label').textContent = 'TODAY’S DAILY';
+      $('next-daily-countdown').textContent = todayComplete ? 'Complete' : 'Ready to play';
+    }
+  }
+}
+function renderStats() {
+  const today = dateKey();
+  const stats = getStats(progress, today);
+  $('stats-grid').innerHTML = [[stats.played,'Dailies played'],[stats.currentStreak,'Current streak'],[stats.bestStreak,'Best streak'],[stats.played ? `${stats.bestScore}<small>/300</small>` : '—','Best score']].map(([value,label]) => `<div class="stat-cell"><strong>${value}</strong><span>${label}</span></div>`).join('');
+  const days = [today];
+  while (days.length < 7) days.push(previousDateKey(days.at(-1)));
+  $('week-strip').innerHTML = days.reverse().map((key) => {
+    const done = progress.completions[key];
+    const label = new Intl.DateTimeFormat('en', {weekday:'short',timeZone:'UTC'}).format(new Date(`${key}T12:00:00Z`));
+    return `<div class="week-day${done ? ' completed' : ''}${key === today ? ' today' : ''}" title="${formatDailyDate(key)}${done ? ` · ${done.score}/300` : ' · Not completed'}"><span>${label}</span><b class="week-mark">${done ? '✓' : '·'}</b></div>`;
+  }).join('');
+}
+async function copyResult() {
+  const total = state.results.reduce((sum, r) => sum + r.score, 0);
+  const tries = state.results.reduce((sum, r) => sum + r.attempts, 0);
+  const heading = `Tiltally #${state.puzzle.number} · ${formatDailyDate(state.puzzle.key)}`;
+  const gameUrl = new URL('./', location.href).href;
+  const text = `${heading}\n${state.results.map((r, i) => `${r.exact ? '🟩' : r.balanced ? '🟨' : '⬜'} Round ${i+1}: ${r.score}/100 · ${r.attempts} weighing${r.attempts === 1 ? '' : 's'}`).join('\n')}\n${total}/300 · ${tries} weighings\n${gameUrl}`;
+  try { await navigator.clipboard.writeText(text); $('copy-status').textContent = 'Result copied. Your answers stay a secret.'; }
+  catch { $('copy-status').textContent = text; }
+}
+
+$('object-shelf').addEventListener('click', (event) => { const b = event.target.closest('.side-button'); if (b) place(b.dataset.item, b.dataset.side); });
+for (const side of ['left','right']) $(`${side}-pan`).addEventListener('click', (event) => {
+  const b = event.target.closest('.pan-object');
+  if (b) { place(b.dataset.item,b.dataset.side); document.querySelector(`.side-button[data-item="${b.dataset.item}"][data-side="${b.dataset.side}"]`)?.focus({preventScroll:true}); }
+});
+$('attempt-history').addEventListener('click', (event) => { const b = event.target.closest('[data-attempt]'); if (b) restore(Number(b.dataset.attempt)); });
+$('weigh-button').addEventListener('click', weigh);
+$('clear-button').addEventListener('click', () => {
+  if (!editable()) return;
+  drag.cancel(); state.placements = {}; state.phase = 'arrange';
+  initialFeedback();
+  renderPlacement(); renderHistory(); renderActions(); persist();
+});
+$('solution-button').addEventListener('click', showSolution);
+$('copy-button').addEventListener('click', copyResult);
+for (const id of ['continue-button','new-day-button']) $(id).addEventListener('click', loadDaily);
+$('sound-button').addEventListener('click', () => {
+  soundEnabled = !soundEnabled; updateSoundButton();
+  try { storage.setItem('balance-sound',soundEnabled ? 'on' : 'off'); } catch {}
+  if (soundEnabled) tone(600,.12,.035);
+});
+for (const id of ['help-button','weights-button']) $(id).addEventListener('click', () => { drag.cancel(); $('help-dialog').showModal(); });
+$('stats-button').addEventListener('click', () => { drag.cancel(); refreshProgress(); renderStats(); $('stats-dialog').showModal(); });
+for (const id of ['close-help','help-play']) $(id).addEventListener('click', () => $('help-dialog').close());
+$('close-stats').addEventListener('click', () => $('stats-dialog').close());
+for (const id of ['help-dialog','stats-dialog']) $(id).addEventListener('click', (event) => {
+  if (event.target !== $(id)) return;
+  const r = $(id).getBoundingClientRect();
+  if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) $(id).close();
+});
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { refreshProgress(); adoptSavedRun(true); updateClock(); } });
+window.addEventListener('storage', (event) => { if (event.key === PROGRESS_KEY) { refreshProgress(); adoptSavedRun(true); updateClock(); } });
+drag = attachDrag({canDrag:editable,onPlace:place});
+updateSoundButton();
+loadDaily();
+setInterval(updateClock,1000);
