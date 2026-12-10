@@ -13,28 +13,41 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f1f6f4">
-  <meta name="description" content="Play Tiltally, the daily balancing game. Arrange six objects on the scales, learn from the tilt, and find the balance. Three fresh rounds every day.">
+  <meta name="description" content="Can you balance six mystery objects in just three weighings? Play Tiltally, a free daily balance scale puzzle with three new rounds every day.">
   <meta name="robots" content="index,follow">
   <meta name="application-name" content="Tiltally">
   <meta name="apple-mobile-web-app-title" content="Tiltally">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Tiltally">
-  <meta property="og:title" content="Tiltally — The Daily Balancing Game">
-  <meta property="og:description" content="Six objects. Three weighings. Can you find the balance? Play three fresh rounds every day.">
+  <meta property="og:title" content="Tiltally – Free Daily Balance Scale Puzzle Game">
+  <meta property="og:description" content="Six mystery objects, three weighings per round. Find the balance in this free daily logic puzzle.">
   <meta property="og:image" content="https://tiltally.com/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Tiltally — the daily balancing game, with a green balance scale.">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Tiltally — The Daily Balancing Game">
-  <meta name="twitter:description" content="Arrange six objects, learn from the tilt, and find the balance. Three fresh rounds every day.">
+  <meta name="twitter:title" content="Tiltally – Free Daily Balance Scale Puzzle Game">
+  <meta name="twitter:description" content="Six mystery objects, three weighings per round. Find the balance in this free daily logic puzzle.">
   <meta name="twitter:image" content="https://tiltally.com/og-image.png">
-  <title>Tiltally — The Daily Balancing Game</title>
+  <title>Tiltally – Free Daily Balance Scale Puzzle Game</title>
   <link rel="icon" href="./favicon.ico" sizes="any">
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <link rel="icon" type="image/png" sizes="48x48" href="./favicon.png">
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
   <link rel="stylesheet" href="./style.css">
+  <style>
+    /* Informational content below the playable game; no changes to game styles. */
+    .tiltally-seo-info { max-width: 740px; margin: 28px auto 8px; padding: 22px 24px;
+      color: #173335; background: rgba(255,255,255,.56);
+      border: 1px solid rgba(23,51,53,.13); border-radius: 18px; line-height: 1.55; }
+    .tiltally-seo-info h1 { margin: 0 0 12px; font-size: clamp(20px, 2.7vw, 26px); line-height: 1.25; }
+    .tiltally-seo-info h2 { margin: 18px 0 7px; font-size: 18px; line-height: 1.35; }
+    .tiltally-seo-info p { margin: 0 0 12px; }
+    .tiltally-seo-info ol { padding-left: 23px; margin: 8px 0 14px; }
+    .tiltally-seo-info li { margin: 4px 0; }
+    .tiltally-seo-info a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+    @media (max-width: 600px) { .tiltally-seo-info { margin-top: 20px; padding: 18px; } }
+  </style>
   <link rel="canonical" href="https://tiltally.com/">
   <meta property="og:url" content="https://tiltally.com/">
   <script type="application/ld+json">
@@ -44,6 +57,23 @@
     "name": "Tiltally",
     "url": "https://tiltally.com/"
   }
+  </script>
+  <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "VideoGame",
+    "name": "Tiltally",
+    "url": "https://tiltally.com/",
+    "description": "Tiltally is a free daily balance scale puzzle. Arrange six objects with hidden weights and use three weighings per round to balance the scales.",
+    "genre": [
+        "Puzzle",
+        "Logic"
+    ],
+    "gamePlatform": "Web browser",
+    "playMode": "SinglePlayer",
+    "isAccessibleForFree": true,
+    "inLanguage": "en"
+}
   </script>
 </head>
 <body>
@@ -111,6 +141,22 @@
 
       <section class="history-section" aria-label="Your weighings"><div class="history-heading"><h2>Your weighings</h2><span id="history-hint">Your best attempt counts.</span></div><div id="attempt-history" class="attempt-history"></div></section>
       <p class="prototype-note" id="save-status">Your daily progress saves on this device.</p>
+      <section class="tiltally-seo-info" aria-labelledby="tiltally-seo-heading">
+        <h1 id="tiltally-seo-heading">Tiltally: A Free Daily Balance Scale Puzzle Game</h1>
+        <p>Can you balance six mystery objects in just three weighings? Tiltally is a free daily logic puzzle where every object has a hidden weight. Arrange all six on the two sides of a scale, make a weighing, and use the tilt to decide your next move.</p>
+        <h2>How to play the weighing puzzle</h2>
+        <ol>
+          <li>Move all six objects onto the scale, with at least one object on each side.</li>
+          <li>Press <strong>Weigh it</strong>. The lower side is heavier.</li>
+          <li>Move or swap objects, then weigh again. You have up to three weighings per round.</li>
+        </ol>
+        <p>Your best weighing counts. Get within 4% of the combined weight to clear a round; an exact balance earns 100 points. Play three new rounds in the shared daily challenge for a possible 300 points.</p>
+        <h2>Is Tiltally free to play?</h2>
+        <p>Yes. You can play today's three-round balance puzzle for free in your browser. Your daily progress and statistics save on this device.</p>
+        <h2>When is the next daily puzzle?</h2>
+        <p>A fresh shared challenge arrives at midnight Melbourne time. Compare scores with friends, and come back tomorrow to try again.</p>
+        <p>Want the full rules? Read the <a href="./about.html">About Tiltally</a> page or select the <strong>?</strong> button above the game.</p>
+      </section>
     </main>
 
     <section id="finish-screen" class="finish-screen" hidden aria-labelledby="finish-title">
