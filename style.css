@@ -19,3 +19,30 @@
 @media(max-width:700px){.scale-scene{height:171px}.feedback{min-height:82px}.object-detail{font-size:11px;line-height:1.25;min-height:28px}.pan-drop[data-count="5"] .pan-object,.pan-drop[data-count="6"] .pan-object{max-width:32px}}
 footer{flex-wrap:wrap}.footer-links{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:10px 16px}.footer-links a{white-space:nowrap}
 @media(max-width:430px){footer{align-items:flex-start}.footer-links{gap:8px 12px}}
+
+/* V2 audio settings: the existing topbar button opens these independent controls. */
+.sound-settings-row{display:flex;align-items:center;justify-content:space-between;gap:15px;border:1px solid #dce7dd;background:#f7faf6;border-radius:13px;padding:14px 15px;margin:12px 0}
+.sound-settings-row>div{min-width:0}.sound-settings-row strong{font-size:15px;display:block}.sound-settings-row span{display:block;font-size:12px;line-height:1.45;color:var(--muted);margin-top:4px}
+.sound-toggle{flex-shrink:0;min-width:65px;padding:9px 14px;border-radius:10px;border:1px solid #cfded0;background:#e9eeea;color:#53655b;font-size:13px;font-weight:750}
+.sound-toggle[aria-pressed=true]{background:#d5edb8;border-color:#a8d07e;color:#254b30}.sound-toggle:hover{border-color:#719e6d}
+.sound-volume-header{display:flex;align-items:center;justify-content:space-between;gap:15px;margin:20px 1px 8px;font-size:13px;font-weight:750}.sound-volume-header strong{font-variant-numeric:tabular-nums}
+.sound-volume-slider{display:block;width:100%;accent-color:#557f4c;cursor:pointer;min-height:24px}.sound-settings-note{font-size:12px!important;margin:14px 0 0!important}
+
+/* V2 scale polish. Dimensions and pivot points match the existing game physics. */
+.scale-scene{isolation:isolate}
+.scale-scene::before{inset:17% 22% 0;background:radial-gradient(ellipse at 50% 54%,#e8f3df 0%,#f2f8ef 38%,transparent 74%);opacity:.95;transition:opacity .3s}
+.scale-scene[data-result=balanced]::before{background:radial-gradient(ellipse at 50% 54%,#d5efb1 0%,#edf9e5 40%,transparent 74%)}
+.scale-art{filter:drop-shadow(0 5px 4px #1733350c)}
+.scale-status{left:50%;right:auto;transform:translateX(-50%);width:max-content;max-width:82%;padding:6px 11px;border-radius:20px;border:1px solid #e0e9dd;background:#f6faf6ef;color:#537060;font-size:10px;letter-spacing:1.1px;white-space:nowrap;z-index:5}
+.scale-scene[data-result=balanced] .scale-status{background:#e8f6d5;border-color:#cce6a9;color:#3b672f}
+.scale-scene[data-result=left] .scale-status,.scale-scene[data-result=right] .scale-status{background:#f3f0e9;border-color:#e7ddcb;color:#78664a}
+.scale-beam,.pan-assembly{transition-duration:1050ms;transition-timing-function:cubic-bezier(.18,1.32,.32,1)}
+.pan-drop{transition-duration:1050ms}
+.pan-label{font-size:11px;font-weight:850}
+/* Specific size/contents text is intentionally readable; exact game weights stay hidden. */
+.object-detail{font-size:12px;font-weight:560;line-height:1.3;color:#567163;min-height:35px;padding:3px 2px;overflow-wrap:anywhere}
+.object-card:hover .object-detail{color:#355643}
+@media(min-width:701px){.scale-scene{height:270px}}
+@media(max-width:700px){.scale-scene{height:205px}.scale-status{font-size:8px;letter-spacing:.6px;padding:5px 7px}.object-detail{font-size:11px;line-height:1.3;min-height:35px}}
+@media(max-width:370px){.scale-scene{height:185px}.object-detail{font-size:10.5px}}
+@media(prefers-reduced-motion:reduce){.scale-scene::before{transition:none}}

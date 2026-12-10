@@ -11,42 +11,168 @@ const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 let storage;
 try { storage = localStorage; } catch { storage = { getItem: () => null, setItem: () => { throw new Error('Storage unavailable'); } }; }
 let progress = readProgress(storage);
-let state, audioContext, weighingTimer, toastTimer, drag;
+let state, weighingTimer, toastTimer, drag;
 let feedbackAttempt = null;
 let generation = 0;
 let warnedAboutStorage = false;
 let resetAt = nextResetAt();
-let soundEnabled = true;
-try { soundEnabled = (storage.getItem('balance-sound') ?? storage.getItem('balance-draft-sound')) !== 'off'; } catch {}
 
-function tone(frequency, duration = .12, volume = .035, delay = 0, type = 'sine') {
-  if (!soundEnabled) return;
+// Tiltally uses a tiny original, synthesised soundtrack: no audio file or extra dependency.
+// Modern browsers require a click, tap, drag or keyboard action before starting audio.
+const AUDIO_SETTINGS_KEY = 'tiltally-audio-v2';
+const defaultAudioSettings = {music: true, effects: true, volume: 45};
+let audioSettings = {...defaultAudioSettings};
+try {
+  const previous = storage.getItem(AUDIO_SETTINGS_KEY);
+  if (previous) {
+    const saved = JSON.parse(previous);
+    if (typeof saved.music === 'boolean') audioSettings.music = saved.music;
+    if (typeof saved.effects === 'boolean') audioSettings.effects = saved.effects;
+    if (Number.isFinite(saved.volume)) audioSettings.volume = Math.max(0, Math.min(100, saved.volume));
+  } else if ((storage.getItem('balance-sound') ?? storage.getItem('balance-draft-sound')) === 'off') {
+    // Respect the original sound-off preference when upgrading existing players.
+    audioSettings.music = false;
+    audioSettings.effects = false;
+  }
+} catch { /* Sound settings are optional when storage is unavailable. */ }
+
+let audioContext = null;
+let masterBus = null;
+let musicBus = null;
+let effectsBus = null;
+let musicInterval = null;
+let musicStep = 0;
+
+function makeAudioContext() {
+  if (audioContext) return audioContext;
+  const AudioCtor = window.AudioContext || window.webkitAudioContext;
+  if (!AudioCtor) return null;
   try {
-    audioContext ||= new (window.AudioContext || window.webkitAudioContext)();
-    if (audioContext.state === 'suspended') audioContext.resume().catch(() => {});
-    const start = audioContext.currentTime + delay;
-    const oscillator = audioContext.createOscillator();
-    const gain = audioContext.createGain();
+    audioContext = new AudioCtor();
+    masterBus = audioContext.createGain();
+    musicBus = audioContext.createGain();
+    effectsBus = audioContext.createGain();
+    masterBus.gain.value = audioSettings.volume / 100;
+    musicBus.gain.value = 0;
+    effectsBus.gain.value = 1;
+    musicBus.connect(masterBus);
+    effectsBus.connect(masterBus);
+    masterBus.connect(audioContext.destination);
+    return audioContext;
+  } catch { return null; }
+}
+
+function playTone(frequency, duration = .12, volume = .045, delay = 0, type = 'sine', bus = 'effects') {
+  if (bus === 'music' ? !audioSettings.music : !audioSettings.effects) return;
+  const ctx = makeAudioContext();
+  if (!ctx) return;
+  try {
+    const start = ctx.currentTime + Math.max(0, delay);
+    const end = start + Math.max(.05, duration);
+    const oscillator = ctx.createOscillator();
+    const envelope = ctx.createGain();
     oscillator.type = type;
     oscillator.frequency.setValueAtTime(frequency, start);
-    gain.gain.setValueAtTime(0, start);
-    gain.gain.linearRampToValueAtTime(volume, start + .012);
-    gain.gain.exponentialRampToValueAtTime(.0001, start + duration);
-    oscillator.connect(gain); gain.connect(audioContext.destination);
-    oscillator.start(start); oscillator.stop(start + duration + .02);
-  } catch { /* Sound is optional when an audio context is unavailable. */ }
+    envelope.gain.setValueAtTime(.0001, start);
+    envelope.gain.exponentialRampToValueAtTime(Math.max(.0002, volume), start + Math.min(.05, duration * .18));
+    envelope.gain.exponentialRampToValueAtTime(.0001, end);
+    oscillator.connect(envelope);
+    envelope.connect(bus === 'music' ? musicBus : effectsBus);
+    oscillator.onended = () => { oscillator.disconnect(); envelope.disconnect(); };
+    oscillator.start(start);
+    oscillator.stop(end + .025);
+  } catch { /* Audio never prevents gameplay. */ }
 }
+
+// Four gentle chords, played as a slow, original ambient pattern.
+const MUSIC_CHORDS = [
+  [261.63, 329.63, 392.00], // C
+  [220.00, 261.63, 329.63], // Am
+  [174.61, 220.00, 261.63], // F
+  [196.00, 246.94, 293.66], // G
+];
+const MUSIC_ARPEGGIO = [0, 2, 1, 2, 0, 1, 2, 1];
+
+function playMusicStep() {
+  if (!audioContext || audioContext.state !== 'running' || document.hidden || !audioSettings.music) return;
+  const step = musicStep++;
+  const beat = step % 8;
+  const chord = MUSIC_CHORDS[Math.floor(step / 8) % MUSIC_CHORDS.length];
+  if (beat === 0) {
+    playTone(chord[0] / 2, 2.4, .018, 0, 'sine', 'music');
+    playTone(chord[2] / 2, 1.75, .008, .07, 'triangle', 'music');
+  }
+  if (beat % 2 === 0) {
+    playTone(chord[MUSIC_ARPEGGIO[beat]], .60, .011, .025, 'sine', 'music');
+  }
+}
+
+function stopMusic() {
+  if (musicInterval !== null) { clearInterval(musicInterval); musicInterval = null; }
+  if (audioContext && musicBus) musicBus.gain.setTargetAtTime(0, audioContext.currentTime, .055);
+}
+
+function startMusic() {
+  if (!audioContext || audioContext.state !== 'running' || document.hidden || !audioSettings.music) return;
+  musicBus.gain.setTargetAtTime(1, audioContext.currentTime, .22);
+  if (musicInterval !== null) return;
+  playMusicStep();
+  musicInterval = setInterval(playMusicStep, 510);
+}
+
+function unlockAudioFromGesture() {
+  if (!audioSettings.music && !audioSettings.effects) return;
+  const ctx = makeAudioContext();
+  if (!ctx) return;
+  if (ctx.state === 'running') { startMusic(); return; }
+  // This call happens synchronously inside a real user gesture (autoplay policy).
+  ctx.resume().then(startMusic).catch(() => {});
+}
+
+function saveAudioSettings() {
+  try { storage.setItem(AUDIO_SETTINGS_KEY, JSON.stringify(audioSettings)); } catch {}
+}
+
+function syncAudioSettings() {
+  const anySound = audioSettings.music || audioSettings.effects;
+  $('sound-button').setAttribute('aria-label', anySound ? 'Sound settings' : 'Sound settings (muted)');
+  $('sound-button').setAttribute('aria-haspopup', 'dialog');
+  $('sound-button').removeAttribute('aria-pressed');
+  $('sound-button').innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>${anySound ? '<path d="M15 8c2 2 2 6 0 8m3-11c4 4 4 10 0 14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>' : '<path d="m16 9 5 6m0-6-5 6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>'}</svg>`;
+  for (const [id, enabled] of [['music-toggle', audioSettings.music], ['effects-toggle', audioSettings.effects]]) {
+    $(id).textContent = enabled ? 'On' : 'Off';
+    $(id).setAttribute('aria-pressed', String(enabled));
+  }
+  $('sound-volume').value = String(audioSettings.volume);
+  $('sound-volume-value').textContent = `${audioSettings.volume}%`;
+  if (audioContext) masterBus.gain.setTargetAtTime(audioSettings.volume / 100, audioContext.currentTime, .03);
+  if (!audioSettings.music) stopMusic();
+  else if (audioContext && audioContext.state === 'running') startMusic();
+}
+
 function sound(kind) {
-  if (kind === 'place') { tone(420, .07, .025); tone(660, .08, .02, .035); }
-  if (kind === 'weigh') [170, 205, 240].forEach((f, i) => tone(f, .1, .02, i * .18));
-  if (kind === 'miss') { tone(230, .18, .025); tone(185, .22, .02, .1); }
-  if (kind === 'win') [523, 659, 784, 1046].forEach((f, i) => tone(f, .3, .03, i * .085));
+  if (!audioSettings.effects) return;
+  // Each action has a distinct, quiet tactile cue.
+  switch (kind) {
+    case 'place':
+      playTone(440, .065, .038); playTone(660, .095, .025, .035); break;
+    case 'weigh':
+      [190, 225, 270].forEach((f, i) => playTone(f, .18, .038, i * .14, 'triangle')); break;
+    case 'miss':
+      playTone(250, .18, .038); playTone(195, .22, .028, .10); break;
+    case 'win':
+      [523.25, 659.25, 783.99, 1046.50].forEach((f, i) => playTone(f, .35, .050, i * .09)); break;
+    case 'clear':
+      playTone(340, .12, .028, 0, 'triangle'); break;
+    case 'restore':
+      playTone(470, .06, .026); playTone(365, .09, .018, .055); break;
+    case 'tap':
+      playTone(520, .05, .018); break;
+    case 'copy':
+      playTone(660, .07, .02); playTone(880, .09, .02, .055); break;
+  }
 }
-function updateSoundButton() {
-  $('sound-button').setAttribute('aria-label', soundEnabled ? 'Turn sound off' : 'Turn sound on');
-  $('sound-button').setAttribute('aria-pressed', String(soundEnabled));
-  $('sound-button').innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>${soundEnabled ? '<path d="M15 8c2 2 2 6 0 8m3-11c4 4 4 10 0 14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>' : '<path d="m16 9 5 6m0-6-5 6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>'}</svg>`;
-}
+
 const round = () => state.puzzle.rounds[state.roundIndex];
 const editable = () => !!state && ['arrange', 'feedback'].includes(state.phase);
 const formatWeight = (g) => g >= 1000 ? `${Number((g / 1000).toFixed(2))} kg` : `${g} g`;
@@ -110,6 +236,7 @@ function setFeedback(title, copy, kind = '', score = null) {
   $('feedback-score').innerHTML = score === null ? '' : `${score}<small> / 100</small>`;
 }
 function tilt(result = null) {
+  $('scale-scene').dataset.result = !result ? 'idle' : result.balanced ? 'balanced' : result.heavier;
   const angle = result ? (result.heavier === 'right' ? 1 : -1) * Math.min(12.5, result.imbalance * 46) : 0;
   const rad = angle * Math.PI / 180;
   const dx = 228 * (1 - Math.cos(rad));
@@ -307,7 +434,7 @@ function restore(index) {
   drag.cancel();
   const attempt = state.attempts[index];
   state.placements = {...attempt.placements}; state.phase = 'feedback';
-  showAttemptFeedback(attempt, true); renderPlacement(); renderActions(); persist();
+  showAttemptFeedback(attempt, true); renderPlacement(); renderActions(); persist(); sound('restore');
 }
 function showSolution() {
   if (state.phase !== 'revealed') return;
@@ -404,23 +531,49 @@ $('clear-button').addEventListener('click', () => {
 $('solution-button').addEventListener('click', showSolution);
 $('copy-button').addEventListener('click', copyResult);
 for (const id of ['continue-button','new-day-button']) $(id).addEventListener('click', loadDaily);
-$('sound-button').addEventListener('click', () => {
-  soundEnabled = !soundEnabled; updateSoundButton();
-  try { storage.setItem('balance-sound',soundEnabled ? 'on' : 'off'); } catch {}
-  if (soundEnabled) tone(600,.12,.035);
+$('sound-button').addEventListener('click', () => { $('sound-dialog').showModal(); sound('tap'); });
+$('close-sound').addEventListener('click', () => $('sound-dialog').close());
+$('music-toggle').addEventListener('click', () => {
+  audioSettings.music = !audioSettings.music;
+  saveAudioSettings();
+  if (audioSettings.music) unlockAudioFromGesture();
+  syncAudioSettings();
+  sound('tap');
 });
-for (const id of ['help-button','weights-button']) $(id).addEventListener('click', () => { drag.cancel(); $('help-dialog').showModal(); });
-$('stats-button').addEventListener('click', () => { drag.cancel(); refreshProgress(); renderStats(); $('stats-dialog').showModal(); });
+$('effects-toggle').addEventListener('click', () => {
+  audioSettings.effects = !audioSettings.effects;
+  saveAudioSettings();
+  if (audioSettings.effects) unlockAudioFromGesture();
+  syncAudioSettings();
+  sound('tap');
+});
+$('sound-volume').addEventListener('input', (event) => {
+  audioSettings.volume = Math.max(0, Math.min(100, Number(event.target.value)));
+  saveAudioSettings();
+  syncAudioSettings();
+});
+// Actual touch, click, drag and keyboard use unlocks audio; it cannot auto-play on load.
+document.addEventListener('pointerdown', (event) => {
+  if (event.target.closest('button, .object-card, .pan-object')) unlockAudioFromGesture();
+}, {capture:true, passive:true});
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Enter' || event.key === ' ') unlockAudioFromGesture();
+}, {capture:true});
+for (const id of ['help-button','weights-button']) $(id).addEventListener('click', () => { drag.cancel(); $('help-dialog').showModal(); sound('tap'); });
+$('stats-button').addEventListener('click', () => { drag.cancel(); refreshProgress(); renderStats(); $('stats-dialog').showModal(); sound('tap'); });
 for (const id of ['close-help','help-play']) $(id).addEventListener('click', () => $('help-dialog').close());
 $('close-stats').addEventListener('click', () => $('stats-dialog').close());
-for (const id of ['help-dialog','stats-dialog']) $(id).addEventListener('click', (event) => {
+for (const id of ['help-dialog','stats-dialog','sound-dialog']) $(id).addEventListener('click', (event) => {
   if (event.target !== $(id)) return;
   const r = $(id).getBoundingClientRect();
   if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) $(id).close();
 });
-document.addEventListener('visibilitychange', () => { if (!document.hidden) { refreshProgress(); adoptSavedRun(true); updateClock(); } });
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) stopMusic();
+  else { refreshProgress(); adoptSavedRun(true); updateClock(); if (audioContext?.state === 'running') startMusic(); }
+});
 window.addEventListener('storage', (event) => { if (event.key === PROGRESS_KEY) { refreshProgress(); adoptSavedRun(true); updateClock(); } });
 drag = attachDrag({canDrag:editable,onPlace:place});
-updateSoundButton();
+syncAudioSettings();
 loadDaily();
 setInterval(updateClock,1000);
