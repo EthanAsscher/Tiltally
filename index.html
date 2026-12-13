@@ -133,8 +133,9 @@
     "inLanguage": "en"
 }
   </script>
+<link rel="stylesheet" href="./puzzle-scores.css">
 </head>
-<body>
+<body data-puzzle="tiltally">
   <div class="app-shell">
     <header class="topbar">
       <a class="brand" href="./" aria-label="Tiltally home">
@@ -148,6 +149,14 @@
         <button id="help-button" class="icon-button help-button" type="button" aria-label="How to play">?</button>
       </div>
     </header>
+<nav hidden class="ps-main" aria-label="Game menu">
+  <button type="button" aria-pressed="true">Play</button>
+  <button type="button" aria-pressed="false"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v5a6 6 0 0 1-12 0zM6 5H2c0 4 1 6 5 6m11-6h4c0 4-1 6-5 6m-5 3v6m-5 1h10"/></svg>Rankings</button>
+  <button type="button" aria-pressed="false">My records</button>
+  <button type="button" aria-pressed="false">Games</button>
+</nav>
+<div id="ps-area" hidden></div>
+
 
     <main id="game-main">
       <div class="new-day-banner" id="new-day-banner" hidden><span>A fresh daily is ready.</span><button class="text-button" type="button" id="new-day-button">Play today</button></div>
@@ -279,7 +288,7 @@
       <div class="finish-icon" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M13 22h38M32 12v39M21 52h22M13 22 4 41h18L13 22m38 0-9 19h18L51 22" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div><p class="eyebrow" id="finish-eyebrow">TODAY’S TILTALLY, COMPLETE</p><h1 id="finish-title" tabindex="-1">A steady hand.</h1><p id="finish-copy">A little intuition. A few good swaps.</p>
       <div class="total-score"><strong id="final-score">0</strong><span>/ 300</span></div><div class="finish-facts" id="finish-facts"></div><div class="finish-rounds" id="finish-rounds"></div>
       <div class="return-card" id="return-card"><div><span class="return-label" id="return-label">NEW DAILY IN</span><strong id="next-daily-countdown">00:00:00</strong></div><div class="streak-result"><strong id="finish-streak">1</strong><span id="finish-streak-label">day streak</span></div></div>
-      <div class="finish-buttons"><button id="copy-button" class="primary-button" type="button">Copy result</button><button id="continue-button" class="secondary-button" type="button" hidden>Play today’s daily</button></div><p id="copy-status" class="copy-status" aria-live="polite"></p><p class="prototype-note" id="finish-note">That’s today’s Tiltally. Share your score and come back tomorrow.</p>
+      <div class="finish-buttons"><button id="copy-button" class="primary-button" type="button">Copy result</button><button id="continue-button" class="secondary-button" type="button" hidden>Play today’s daily</button></div><textarea readonly hidden id="ps-manual" aria-label="Copy your score manually"></textarea><p id="copy-status" class="copy-status" aria-live="polite"></p><p class="prototype-note" id="finish-note">That’s today’s Tiltally. Share your score and come back tomorrow.</p>
       <section class="tiltally-more-games" aria-labelledby="tiltally-more-games-finished">
         <h2 id="tiltally-more-games-finished">Three more daily games</h2>
         <p>Finished weighing? Keep your daily puzzle streak going.</p>
@@ -303,7 +312,7 @@
       </section>
     </section>
 
-    <footer><span id="footer-clock">A fresh balancing game every day.</span><nav class="footer-links" aria-label="About Tiltally"><a class="text-button" href="./about.html">About</a><a class="text-button" href="./privacy.html">Privacy</a><button class="text-button" id="weights-button" type="button">About the weights</button><a class="text-button" href="https://spydlegame.com/">Spydle</a><a class="text-button" href="https://historale.com/">Historale</a><a class="text-button" href="https://costguesser.com/">Cost Guesser</a></nav></footer>
+    <footer><span id="footer-clock">A fresh balancing game every day.</span><nav class="footer-links" aria-label="About Tiltally"><button id="ps-open" type="button">Weekly leaderboard</button><a class="text-button" href="./about.html">About</a><a class="text-button" href="./privacy.html">Privacy</a><button class="text-button" id="weights-button" type="button">About the weights</button><a class="text-button" href="https://spydlegame.com/">Spydle</a><a class="text-button" href="https://historale.com/">Historale</a><a class="text-button" href="https://costguesser.com/">Cost Guesser</a></nav></footer>
   </div>
 
   <dialog id="sound-dialog" aria-labelledby="sound-dialog-title">
@@ -321,5 +330,6 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <noscript><p class="noscript">Please enable JavaScript to play Tiltally.</p></noscript>
   <script type="module" src="./app.js"></script>
+<script src="./puzzle-scores.js" data-server="https://costguesser.com/api/scores" data-game="tiltally"></script>
 </body>
 </html>

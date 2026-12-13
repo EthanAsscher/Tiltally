@@ -464,6 +464,11 @@ function showFinish(playSound = false) {
   $('finish-streak').textContent = stats.currentStreak;
   $('finish-streak-label').textContent = `day${stats.currentStreak === 1 ? '' : 's'} in a row`;
   $('copy-status').textContent = '';
+  $('ps-manual').hidden = true;
+  $('finish-screen').querySelectorAll('.ps-slot, .ps-preview').forEach(el => el.remove());
+  window.PuzzleScores?.result($('copy-button'), shareText(),
+    state.puzzle.key === dateKey() ? {mode:'daily', day:state.puzzle.key,
+      items:state.results.map(r=>[r.score,Number(r.balanced),r.attempts])} : null, '.finish-buttons');
   updateClock();
   $('finish-title').focus({preventScroll:true});
   if (playSound) { sound('win'); window.scrollTo({top:0,behavior:reducedMotion.matches ? 'instant' : 'smooth'}); }
@@ -493,6 +498,12 @@ function updateClock() {
     }
   }
 }
+window.PuzzleScores?.records(() => {
+  refreshProgress();
+  return Object.values(progress.completions).filter(r => r.key <= dateKey()).map(r => ({
+    date:r.key, score:r.score, note:r.results.filter(item => item.balanced).length+'/3 balanced'
+  }));
+});
 function renderStats() {
   const today = dateKey();
   const stats = getStats(progress, today);
@@ -505,14 +516,22 @@ function renderStats() {
     return `<div class="week-day${done ? ' completed' : ''}${key === today ? ' today' : ''}" title="${formatDailyDate(key)}${done ? ` · ${done.score}/300` : ' · Not completed'}"><span>${label}</span><b class="week-mark">${done ? '✓' : '·'}</b></div>`;
   }).join('');
 }
-async function copyResult() {
+function shareText() {
   const total = state.results.reduce((sum, r) => sum + r.score, 0);
   const tries = state.results.reduce((sum, r) => sum + r.attempts, 0);
   const heading = `Tiltally #${state.puzzle.number} · ${formatDailyDate(state.puzzle.key)}`;
-  const gameUrl = new URL('./', location.href).href;
-  const text = `${heading}\n${state.results.map((r, i) => `${r.exact ? '🟩' : r.balanced ? '🟨' : '⬜'} Round ${i+1}: ${r.score}/100 · ${r.attempts} weighing${r.attempts === 1 ? '' : 's'}`).join('\n')}\n${total}/300 · ${tries} weighings\n${gameUrl}`;
+  const grid = state.results.map(r => r.exact ? '🟩' : r.balanced ? '🟨' : '🟥').join('');
+  return `${heading}\n${grid}\n${total}/300 · ${tries} weighings\nhttps://tiltally.com/`;
+}
+async function copyResult() {
+  const text = shareText();
+  const manual = $('ps-manual');
+  manual.hidden = true;
   try { await navigator.clipboard.writeText(text); $('copy-status').textContent = 'Result copied. Your answers stay a secret.'; }
-  catch { $('copy-status').textContent = text; }
+  catch {
+    manual.value = text; manual.hidden = false; manual.focus(); manual.select();
+    $('copy-status').textContent = 'Select and copy your result above.';
+  }
 }
 
 $('object-shelf').addEventListener('click', (event) => { const b = event.target.closest('.side-button'); if (b) place(b.dataset.item, b.dataset.side); });
