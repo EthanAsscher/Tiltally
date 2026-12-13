@@ -87,3 +87,29 @@ body[data-section]:not([data-section=play]) :is(main,#finish-screen) { display:n
 @media(max-width:365px) { .ps-main button svg { display:none } .ps-main button { font-size:12px } .ps-view .ps-table th:nth-child(3):not(:last-child) {width:22%} }
 
 .ps-main[hidden], #ps-area[hidden] { display:none!important }
+
+/* Player name controls in the main rankings and completed daily. */
+.ps-profile { display:flex; align-items:center; justify-content:space-between; gap:9px; padding:0 3px 13px; margin-bottom:10px; border-bottom:1px solid var(--line) }
+.ps-slot .ps-profile { margin:12px 0 0; padding:12px 3px 0; border:0; border-top:1px solid var(--line) }
+.ps-identity { min-width:0; text-align:left }
+.ps-identity .ps-my-name { display:block; font-size:16px; font-weight:700; overflow-wrap:anywhere; line-height:1.25; color:var(--ink) }
+.ps-profile .ps-label,.ps-editor .ps-label { display:block; font-size:12px; line-height:1.4; margin-bottom:3px; color:var(--ps-mute); font-weight:600 }
+.ps-profile .ps-edit, .ps-editor button { border:0; font:650 14px/1.25 system-ui,sans-serif; border-radius:calc(var(--ps-radius) * .7); cursor:pointer; padding:10px 13px; color:var(--ps-accent); background:var(--ps-tint); min-height:40px }
+.ps-profile .ps-edit { flex:none; font-size:13px; padding-inline:11px }
+.ps-profile .ps-edit:hover, .ps-editor button:hover { filter:brightness(.94) }
+dialog.ps-editor { box-sizing:border-box; font:400 16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; letter-spacing:normal; text-transform:none; text-align:left; margin:auto; padding:22px; width:min(390px,100% - 30px); max-height:calc(100dvh - 30px); overflow:auto; border:1px solid var(--line); background:var(--ps-card); color:var(--ink); border-radius:var(--ps-radius); box-shadow:0 20px 70px #0003 }
+.ps-editor::backdrop { background:#0b1d1c88; backdrop-filter:blur(3px) }
+.ps-editor h2.ps-lead { margin:0 0 7px; font-size:22px }
+.ps-editor .ps-form { display:block; margin:18px 0 0; padding:0 }
+.ps-editor .ps-label { font-size:14px; color:var(--ink); margin-bottom:6px }
+.ps-editor .ps-field { box-sizing:border-box; width:100%; min-width:0; font:inherit; letter-spacing:normal; text-transform:none; color:var(--ink); background:var(--ps-card); height:46px; border:1px solid var(--ps-mute); border-radius:8px; text-align:left; padding:9px 11px; margin:0 }
+.ps-editor .ps-field:focus, .ps-editor button:focus-visible, .ps-profile .ps-edit:focus-visible { outline:2px solid var(--ps-accent); outline-offset:2px }
+.ps-editor .ps-hint { margin-top:8px; font-size:13px; color:var(--ps-mute) }
+.ps-editor .ps-error:not(:empty) { font-weight:600; font-size:14px; color:#a32525; margin:10px 0 0 }
+[data-puzzle=spydle] .ps-editor .ps-error { color:#ffb2ad }
+.ps-editor .ps-actions { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:20px 0 0 }
+.ps-editor .ps-actions button { min-height:44px }
+.ps-editor .ps-save { background:var(--ps-accent); color:var(--ps-card) }
+.ps-editor .ps-reset { width:100%; background:transparent; margin-top:8px; font-weight:500; text-decoration:underline; text-underline-offset:3px }
+.ps-editor .ps-reset[hidden] { display:none }
+.ps-editor button:disabled { opacity:.65; cursor:wait }

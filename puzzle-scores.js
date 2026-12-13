@@ -51,7 +51,7 @@
       if (i===10) row.classList.add('ps-extra');
       row.insertCell().textContent='#'+format(r.rank);
       const who=row.insertCell();
-      who.textContent=r.name;
+      who.append(node('span',r.me?'my-name':'player',r.me?displayName():r.name));
       if (r.me) who.append(node('span','you','You'));
       if (extra) row.insertCell().textContent=game==='spydle'?r.trace:r.guesses;
       row.insertCell().textContent=r.points+'/'+cfg[1];
@@ -116,7 +116,7 @@
         if (i===10) row.classList.add('ps-extra');
         row.insertCell().textContent='#'+format(r.rank);
         const who=row.insertCell();
-        who.textContent=r.name;
+        who.append(node('span',r.me?'my-name':'player',r.me?displayName():r.name));
         if (r.me) who.append(node('span','you','You'));
         row.insertCell().textContent=r.days;
         row.insertCell().textContent=r.correct;
@@ -127,28 +127,123 @@
     }
     view.append(node('div','rule',cfg[2]+' add up from Monday to Sunday ('+zone+'). Equal totals share a rank. One daily per browser. Practice doesn’t count.'));
   }
-  async function query(finish) {
-    const id=playerId();
-    const submit=finish && get('.sent')!==id+finish.day;
-    const payload=submit ? {action:'finish',id,...finish} : {action:'board',id};
-    const controller=new AbortController(), timeout=setTimeout(()=>controller.abort(),8000);
+  let profile, profileVersion=0;
+  const displayName=()=>profile?.username || profile?.generated || '';
+  function applyProfile(next) {
+    if (!next) return;
+    // The weekly hash changes on Monday. Keep the player's preference on
+    // this device until the new week's first result is posted.
+    profile={generated:next.generated,username:next.username ?? (get('.username')||'')};
+    if (next.username!==null) set('.username',next.username);
+    for (const name of document.querySelectorAll('.ps-my-name')) name.textContent=displayName();
+  }
+  function profileBar() {
+    const bar=node('div','profile'), info=node('div','identity');
+    info.append(node('span','label','Username'),node('strong','my-name',displayName()));
+    const edit=node('button','edit','Edit username');
+    edit.setAttribute('aria-haspopup','dialog');
+    edit.onclick=()=>editName(edit);
+    bar.append(info,edit);
+    return bar;
+  }
+  function editName(trigger) {
+    const dialog=node('dialog','editor');
+    dialog.setAttribute('aria-labelledby','ps-editor-title');
+    const title=node('h2','lead','Edit username');
+    title.id='ps-editor-title';
+    const form=node('form','form');
+    const intro=node('div','note','Public on both '+cfg[0]+' leaderboards. Pick a nickname and keep personal details private.');
+    const field=node('input','field'), label=node('label','label','Username');
+    label.htmlFor=field.id='ps-username';
+    field.autocomplete='off';
+    field.setAttribute('autocapitalize','off');
+    field.spellcheck=false;
+    field.value=profile.username;
+    field.placeholder='Your nickname';
+    const hint=node('div','hint','2–18 characters. Start with a letter or number. Spaces, hyphens and underscores are welcome.');
+    const error=node('div','error');
+    hint.id='ps-name-hint';
+    error.id='ps-name-error';
+    error.setAttribute('role','alert');
+    field.setAttribute('aria-describedby',hint.id+' '+error.id);
+    const actions=node('div','actions'), cancel=node('button','cancel','Cancel'),
+          save=node('button','save','Save'), reset=node('button','reset','Use generated name');
+    reset.hidden=!profile.username;
+    save.type='submit';
+    actions.append(cancel,save);
+    form.append(label,field,hint,error,actions,reset);
+    dialog.append(title,intro,form);
+    document.body.append(dialog);
+    dialog.addEventListener('close',()=>{dialog.remove();trigger.focus({preventScroll:true});});
+    dialog.addEventListener('cancel',event=>{if(save.disabled)event.preventDefault();});
+    cancel.onclick=()=>dialog.close();
+    field.oninput=()=>{error.textContent='';field.removeAttribute('aria-invalid');};
+    function invalid(message) {
+      error.textContent=message;
+      field.setAttribute('aria-invalid','true');
+      field.focus();
+    }
+    async function update(username) {
+      if(save.disabled) return;
+      error.textContent='';
+      save.disabled=cancel.disabled=reset.disabled=field.readOnly=true;
+      save.textContent='Saving…';
+      try {
+        const response=await request({action:'rename',id:playerId(),username});
+        if (response.status===422) return invalid('Please choose another nickname.');
+        if (response.status===429) throw new Error('busy');
+        if (!response.ok) throw new Error();
+        const next=(await response.json()).profile;
+        if (!next || next.username!==username) throw new Error();
+        profileVersion++;
+        applyProfile(next);
+        dialog.close();
+      } catch (err) {
+        error.textContent=err.message==='busy'?'Please wait a minute before trying again.':'Couldn’t confirm the change. Check your connection and try again.';
+      } finally {
+        save.disabled=cancel.disabled=reset.disabled=field.readOnly=false;
+        save.textContent='Save';
+      }
+    }
+    form.onsubmit=event=>{
+      event.preventDefault();
+      const value=field.value.normalize('NFKC').trim().replace(/ +/g,' ');
+      if (!/^[\p{L}\p{Nd}][\p{L}\p{Nd} _-]{1,17}$/u.test(value))
+        return invalid('Enter 2–18 characters using the rules above.');
+      update(value);
+    };
+    reset.onclick=()=>update('');
+    dialog.showModal();
+    field.select();
+  }
+  async function request(payload) {
+    const controller=new AbortController(), timeout=setTimeout(()=>controller.abort(),10000);
     try {
-      const response=await fetch(server+'?game='+game,{
+      return await fetch(server+'?game='+game,{
         method:'POST',credentials:'omit',referrerPolicy:'strict-origin',cache:'no-store',
         headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify(payload),signal:controller.signal
       });
-      if (response.status===409) return null;
-      if (!response.ok) throw new Error('Unavailable');
-      const data=await response.json();
-      if (!data?.today || !data?.weekly || !Array.isArray(data.weekly.rows)) throw new Error('Invalid reply');
-      if (finish && finish.day!==data.day) return null;
-      if (finish && !submit && data.today.yours==null) {
-        set('.sent','');
-        return query(finish);
-      }
-      if (submit && data.today.yours!=null && get('.id')===id) set('.sent',id+finish.day);
-      return data;
     } finally {clearTimeout(timeout);}
+  }
+  async function query(finish) {
+    const version=profileVersion;
+    const id=playerId();
+    const submit=finish && get('.sent')!==id+finish.day;
+    const payload=submit ? {action:'finish',id,...finish} : {action:'board',id};
+    if (submit && get('.username')) payload.username=get('.username');
+    const response=await request(payload);
+    if (response.status===409) return null;
+    if (!response.ok) throw new Error('Unavailable');
+    const data=await response.json();
+    if (!data?.today || !data?.weekly || !Array.isArray(data.weekly.rows)) throw new Error('Invalid reply');
+    if (finish && finish.day!==data.day) return null;
+    if (finish && !submit && data.today.yours==null) {
+      set('.sent','');
+      return query(finish);
+    }
+    if (submit && data.today.yours!=null && get('.id')===id) set('.sent',id+finish.day);
+    if (version===profileVersion) applyProfile(data.profile);
+    return data;
   }
   function panel(element, finish=null, weekly=false, full=false) {
     const base=node('section','board');
@@ -182,6 +277,10 @@
       try {
         data=await query(finish);
         if (!data && full) {latest=null;data=await query(null);}
+        if (data?.profile && !base.querySelector('.ps-profile')) {
+          if (full) base.prepend(profileBar());
+          else base.append(profileBar());
+        }
         if (!data) message='This daily has closed. Open the new puzzle for today’s standings.';
       } catch {
         data=null;
