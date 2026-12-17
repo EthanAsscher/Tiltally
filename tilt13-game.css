@@ -5578,3 +5578,1807 @@ dialog.ceremony::backdrop{background:#050828}
  .dashCar{width:94%;height:31%;right:3%;bottom:0}
 }
 @media(prefers-reduced-motion:reduce){.ceremony *{animation:none!important}.sweepFlag{display:none}}
+
+/* Shared Daily Race desk. Only the timing tower scrolls so the timer and
+   driving controls stay within reach on a short landscape screen. */
+#panel.netPanel:is(.heatEntry,.heatLobby,.heatGrid,.heatFinal)[open]{
+ --ht-ink:#101929;--ht-dash:#223652;--ht-raised:#324e70;--ht-ivory:#fff6dd;
+ --ht-gold:#ffcc42;--ht-mint:#61e5bc;--ht-gap:clamp(9px,1.8dvmin,16px);
+ --ht-top:max(8px,env(safe-area-inset-top));--ht-bottom:max(11px,env(safe-area-inset-bottom));
+ --ht-left:max(8px,env(safe-area-inset-left));--ht-right:max(8px,env(safe-area-inset-right));
+ position:fixed;inset:var(--ht-top) var(--ht-right) var(--ht-bottom) var(--ht-left);margin:auto;
+ width:min(865px,96vw);max-width:calc(100vw - var(--ht-left) - var(--ht-right));
+ max-height:calc(100dvh - var(--ht-top) - var(--ht-bottom));
+ padding:clamp(13px,3dvmin,26px);border:3px solid var(--ht-ink);border-radius:0;
+ color:var(--ht-ivory);background:var(--ht-dash);
+ box-shadow:inset 3px 3px #496688,inset -3px -3px #18253e,0 4px var(--ht-ink);
+ font-variant-numeric:tabular-nums;scroll-padding:0;overscroll-behavior:contain
+}
+#panel.netPanel:is(.heatEntry,.heatLobby,.heatGrid,.heatFinal)>.eyebrow{
+ font:700 clamp(11px,2dvmin,14px)/1.15 Inter,Arial,sans-serif;letter-spacing:.055em;
+ margin:0 0 5px;padding:0;color:var(--ht-mint);min-width:0;text-transform:uppercase
+}
+#panel.netPanel:is(.heatEntry,.heatLobby,.heatGrid,.heatFinal)>.eyebrow:before,
+#panel.results.heatFinal:before{display:none}
+#panel.netPanel:is(.heatEntry,.heatLobby,.heatGrid,.heatFinal)>#panelTitle{
+ position:static;margin:0;padding:0;min-height:0;letter-spacing:0;
+ background:none;box-shadow:none;font:normal 400 clamp(22px,min(5.4dvmin,7vw),41px)/1.03 var(--pixel);
+ color:var(--ht-ivory);text-transform:uppercase;-webkit-text-stroke:0;text-shadow:0 3px var(--ht-ink)
+}
+#panel.netPanel.heatLobby[open]{
+ display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto minmax(0,1fr);
+ height:min(555px,95dvh);column-gap:9px
+}
+.htStart,.htPB,.htBoardBar,.htActions,.htLaunch{display:flex;align-items:center}
+.htStart{grid-area:1/2/3/3;gap:.7em;text-align:right;align-self:center}
+.htStart .htArt,.htPB .htArt{width:clamp(40px,7.5dvmin,60px);height:auto}
+.htStart b,.htDial b,.htPB b{
+ display:block;letter-spacing:.055em;text-transform:uppercase;
+ font-size:clamp(11px,1.8dvmin,13px);color:#c2d9ef
+}
+.htStart time,.htDial strong,.htPB strong,.htBoardBar strong,#heatOrder b{
+ display:block;font:normal 400 clamp(19px,3.9dvmin,32px)/1 var(--pixel);text-transform:uppercase;
+ text-shadow:0 2px var(--ht-ink);white-space:nowrap
+}
+.htStart time{color:var(--ht-gold);margin-top:5px}
+.htLayout{
+ grid-column:1/-1;display:grid;min-height:0;
+ grid-template-columns:minmax(0,1fr) minmax(0,1.13fr);grid-template-rows:minmax(75px,1fr) auto auto auto;
+ gap:var(--ht-gap);padding:var(--ht-gap) 0 3px
+}
+.htHero,.htBoard,.htPB,#panel.heatFinal .netResult,#panel.heatFinal #netDrivers{
+ border:3px solid var(--ht-ink);border-radius:0;min-height:0;min-width:0;overflow:hidden;
+ box-shadow:inset 0 2px #537197,0 2px #466285
+}
+.htHero,#panel.heatFinal .netResult{
+ position:relative;isolation:isolate;display:flex;align-items:center;justify-content:space-between;
+ padding:0 4%;background:var(--ht-raised)
+}
+/* The small chequer in the corner sits behind the map, away from the clock. */
+.htHero:after,#panel.heatFinal .netResult:after{
+ content:'';position:absolute;bottom:0;right:0;width:96px;height:48px;z-index:-1;pointer-events:none;
+ background:repeating-conic-gradient(#406186 0 25%,transparent 0 50%) 0 0 / 24px 24px;
+ clip-path:polygon(0 75%,25% 75%,25% 50%,50% 50%,50% 25%,75% 25%,75% 0,100% 0,100% 100%,0 100%)
+}
+.htHero,.htPB,.htActions{container-type:inline-size}
+.htDial{white-space:nowrap}
+.htDial b{color:var(--ht-ivory);font-size:clamp(11px,2.15dvmin,16px)}
+.htDial strong{
+ font-size:clamp(28px,min(10dvmin,15cqw),64px);
+ color:var(--ht-gold);margin:.13em 0 .15em;text-shadow:0 3px var(--ht-ink)
+}
+.htDial .htSoon{color:var(--ht-ivory);background:#be302e;outline:3px solid #be302e}
+.htDial span{
+ display:inline-block;padding:.25em .55em;background:var(--ht-ink);color:var(--ht-mint);font-size:clamp(11px,2dvmin,14px)
+}
+.htMap{position:absolute;inset:10% 5% 10% 54%}
+.htMap .courseIcon{
+ position:absolute;inset:0;width:100%;height:100%;stroke:var(--ht-ivory);stroke-width:3.75;
+ stroke-linecap:square;stroke-linejoin:bevel;shape-rendering:crispEdges;filter:drop-shadow(2px 2px var(--ht-ink))
+}
+.htMap .courseIcon circle{fill:var(--ht-mint);stroke:var(--ht-ink)}
+.htMap .courseIcon circle:last-child{fill:var(--ht-gold)}
+.htPB{
+ padding:clamp(9px,1.7dvmin,14px) 4%;gap:8%;background:var(--ht-ink);
+ box-shadow:0 2px #466285
+}
+.htPB>div:first-child{min-width:21%}
+.htPB strong{font-size:clamp(18px,9cqw,34px);margin-top:4px}
+#heatPlace{color:var(--ht-gold)}
+.htPB .htArt{margin-left:auto;width:clamp(30px,6dvmin,40px)}
+#panel.heatLobby #heatNote{
+ margin:0;align-self:center;line-height:1.23;color:#c2d9ef;font-size:clamp(12px,1.9dvmin,15px);
+ text-align:center;overflow-wrap:anywhere
+}
+#panel.heatLobby #heatNote.htVerified{color:var(--ht-mint)}
+#panel.heatLobby #heatNote.htOffline{color:var(--ht-gold)}
+.htBoard{
+ display:grid;grid-area:1/2/5/3;grid-template-rows:auto minmax(0,1fr);
+ background:#1a2b44;box-shadow:0 2px #466285
+}
+.htBoardBar{
+ padding:clamp(9px,1.55dvmin,13px) 12px;gap:6px;justify-content:space-between;
+ background:var(--ht-raised);box-shadow:inset 0 2px #537197;
+ border-bottom:2px solid var(--ht-ink);white-space:nowrap
+}
+.htBoardBar strong{font-size:clamp(16px,min(3.35dvmin,2.9vw),25px)}
+.htBoardBar span{
+ color:var(--ht-ivory);font-size:clamp(11px,1.83dvmin,14px);display:flex;align-items:center;gap:6px
+}
+.htBoardBar span:before{content:'';width:7px;height:7px;background:var(--ht-mint);box-shadow:0 0 0 2px var(--ht-ink)}
+#heatOrder,#panel.heatFinal #netDrivers{
+ overflow:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-color:#7797bd transparent;
+ scrollbar-width:thin;position:relative;list-style:none;margin:0;padding:0;max-height:none
+}
+#heatOrder:focus-visible{outline:2px solid var(--ht-ivory);outline-offset:-3px}
+#heatOrder li{
+ display:grid;grid-template-columns:1.5em minmax(0,1fr) 3.35em 5.25em;align-items:center;
+ padding:0 .73em;gap:.52em;font-size:clamp(13px,2dvmin,15px);min-height:clamp(32px,5dvmin,40px)
+}
+#heatOrder li:nth-child(odd),#panel.heatFinal #netDrivers .netListRow:nth-child(even){background:#263e5b}
+#heatOrder b{font-size:1.23em;text-align:center}
+#heatOrder strong{
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left;font-weight:700;
+ border-left:4px solid var(--team);padding-left:.52em
+}
+#heatOrder time{text-align:right;white-space:nowrap;color:#d5e6fa}
+#heatOrder li:first-child time{color:#eda8ff}
+#heatOrder li span{
+ font-size:.76em;color:#c2d9ef;letter-spacing:.03em;text-align:center;text-transform:uppercase;
+ background:var(--ht-ink);padding:.26em 0
+}
+#heatOrder li.htLive span{color:var(--ht-mint)}
+#heatOrder li.htMe,#panel.heatFinal #netDrivers .netListRow.netMe{
+ background:var(--ht-gold);color:var(--ht-ink);box-shadow:inset 0 2px #ffee91,inset 0 -2px #c07a24
+}
+#heatOrder .htMe b{text-shadow:none}
+#heatOrder li.htMe time{color:var(--ht-ink)}
+#heatOrder li.htMe span{color:var(--ht-ivory)}
+.htActions,#panel.heatFinal .netEnd{
+ display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.9fr);gap:var(--ht-gap);margin:0
+}
+#panel.netPanel:is(.heatLobby,.heatEntry,.heatFinal) :is(button.netAlt,button.netGo){
+ --ht-face:var(--ht-raised);--ht-hi:#6283a6;--ht-low:#1a2b44;
+ display:flex;align-items:center;justify-content:center;gap:.32em;min-width:0;
+ padding:.4em .18em .48em;min-height:clamp(47px,7.6dvmin,62px);height:100%;max-height:64px;
+ border-radius:0;border:3px solid var(--ht-ink);background:var(--ht-face);
+ box-shadow:inset 3px 3px var(--ht-hi),inset -3px -3px var(--ht-low),0 3px var(--ht-ink);
+ color:var(--ht-ivory);font:normal 400 clamp(15px,min(3.2dvmin,2.5vw),23px)/1 var(--pixel);letter-spacing:0;
+ text-transform:uppercase;-webkit-text-stroke:0;text-shadow:0 2px var(--ht-ink);
+ transform:none;clip-path:none;white-space:nowrap;transition:none;touch-action:manipulation
+}
+#panel.netPanel:is(.heatLobby,.heatEntry,.heatFinal) button.netGo{
+ --ht-face:var(--ht-gold);--ht-hi:#fff09e;--ht-low:#bf7627;
+ font-size:clamp(18px,min(4dvmin,3.6vw),29px);color:var(--ht-ink);text-shadow:none
+}
+#panel.netPanel.heatLobby .htActions button.netAlt{font-size:clamp(13px,6cqw,22px)}
+#panel.netPanel.heatLobby .htActions button.netGo{font-size:clamp(16px,8.5cqw,29px)}
+#panel.heatLobby .netGo .htArt{width:.86em;height:.86em}
+#panel.heatLobby .netGo:disabled{filter:saturate(.4);opacity:.9}
+#panel.heatLobby .netGo:disabled .htArt{display:none}
+#panel.netPanel:is(.heatLobby,.heatEntry,.heatFinal) :is(button.netGo,button.netAlt):enabled:active{
+ transform:translateY(3px);box-shadow:inset 3px 3px var(--ht-low),inset -2px -2px var(--ht-hi);filter:none
+}
+
+/* Connections and the short grid reveal before the start lights. */
+#panel.netPanel:is(.heatEntry,.heatGrid)[open]{width:min(465px,95vw)}
+#panel.netPanel:is(.heatEntry,.heatGrid)>#panelTitle{margin:0 0 var(--ht-gap)}
+#panel.heatEntry .netSweep{background:var(--ht-ink);height:9px}
+#panel.heatEntry .netSweep:before{background:var(--ht-mint);animation-timing-function:steps(12)}
+#panel.heatEntry .netCopy{color:var(--ht-ivory);font-size:15px;margin-bottom:var(--ht-gap)}
+#panel.heatEntry .netOptions{gap:var(--ht-gap)}
+#panel.heatEntry .netAlert{
+ color:var(--ht-ivory);background:var(--ht-ink);border-left:5px solid #ed4740;padding:12px;
+ font-size:15px;overflow-wrap:anywhere
+}
+#panel.heatGrid .htHero{height:clamp(112px,30dvh,180px)}
+#panel.heatGrid .htDial strong{font-size:clamp(42px,min(12dvmin,20cqw),76px)}
+#panel.heatGrid .htLaunch{
+ margin-top:var(--ht-gap);gap:.52em;justify-content:center;font-size:clamp(12px,2.3dvmin,16px)
+}
+.htLaunch i{
+ border:3px solid var(--ht-gold);background:var(--ht-ink);color:var(--ht-gold);
+ line-height:1.6em;width:2em;text-align:center;font-style:normal
+}
+
+/* The shared classification includes confirmed position, fastest lap and stops. */
+#panel.heatFinal[open]{display:flex;flex-direction:column}
+#panel.heatFinal .netResult{padding:8px 4%;margin-block:var(--ht-gap);flex:none}
+#panel.heatFinal .netResult strong{
+ color:var(--ht-gold);font:normal 400 clamp(28px,5.3dvmin,46px)/1 var(--pixel);text-shadow:0 3px var(--ht-ink)
+}
+#panel.heatFinal .netResult span{font-size:clamp(13px,2.3dvmin,18px)}
+#panel.heatFinal #netDrivers{min-height:85px;max-height:min(47dvh,450px);background:#1a2b44;box-shadow:0 2px #466285}
+#panel.heatFinal #netDrivers .netListRow{min-height:36px;border-bottom:0}
+#panel.heatFinal #netDrivers .netListRow:not(.netMe,.netHeader) :is(b,span){color:#d5e6fa}
+#panel.heatFinal #netDrivers .netListRow:not(.netMe) span.purple{color:#eda8ff}
+#panel.heatFinal #netDrivers .netHeader{background:var(--ht-raised);text-transform:uppercase}
+#panel.heatFinal #netDrivers .netHeader :is(b,span){color:#c2d9ef}
+#panel.heatFinal #netDrivers .netYou:not(.netMe){box-shadow:inset 3px 0 var(--ht-mint);color:var(--ht-mint)}
+#panel.heatFinal #netDrivers .netMe :is(span,b,.netTag){color:var(--ht-ink)}
+#panel.heatFinal #netDrivers .netTag{color:inherit;font:normal 400 1em/1 var(--pixel)}
+#panel.heatFinal .netEnd{margin-top:var(--ht-gap);padding-bottom:3px}
+#panel.heatFinal .arEarn{
+ background:var(--ht-ink);border-radius:0;color:var(--ht-mint);flex-wrap:wrap;
+ margin:var(--ht-gap) 0 0;min-height:30px;gap:5px 12px
+}
+#panel.heatFinal .arEarn .arCoins{color:var(--ht-gold)}
+
+@media(max-width:680px),(max-height:465px){
+ #panel.netPanel:is(.heatEntry,.heatLobby,.heatGrid,.heatFinal)[open]{
+   --ht-gap:8px;padding:10px 11px 11px
+ }
+ #panel.netPanel:is(.heatEntry,.heatLobby,.heatGrid,.heatFinal)>#panelTitle{font-size:clamp(21px,7vw,26px)}
+ .htHero,.htBoard,.htPB,#panel.heatFinal .netResult,#panel.heatFinal #netDrivers{border-width:2px}
+ .htPB{padding-block:7px;gap:6%}
+ .htBoardBar{padding:8px}
+ #heatOrder li{min-height:29px;padding:0 .48em;gap:.35em;font-size:12px}
+ #heatOrder strong{padding-left:.36em}
+ #panel.heatFinal #netDrivers .netListRow{min-height:30px}
+ #panel.heatFinal .netResult{padding-block:5px;gap:6px}
+ #panel.heatFinal .arEarn{min-height:26px;font-size:12px}
+ #panel.netPanel:is(.heatLobby,.heatEntry,.heatFinal) :is(button.netGo,button.netAlt){min-height:44px;padding-block:4px 6px}
+}
+@media(max-height:360px),(max-width:585px) and (orientation:landscape){
+ #panel.netPanel:is(.heatEntry,.heatLobby,.heatGrid,.heatFinal)[open]{--ht-gap:6px;padding:8px 9px 9px}
+ #panel.netPanel:is(.heatEntry,.heatLobby,.heatGrid,.heatFinal)>#panelTitle{font-size:23px}
+ #panel.netPanel:is(.heatEntry,.heatLobby,.heatGrid,.heatFinal)>.eyebrow{margin-bottom:2px}
+ .htStart .htArt{width:30px}
+ .htDial b,.htPB b{font-size:10px;letter-spacing:.035em}
+ .htDial span{font-size:11px;padding-block:2px}
+ .htPB{padding-block:5px}
+ .htPB strong{margin-top:3px}
+ .htBoardBar{padding-block:5px}
+ #panel.heatLobby #heatNote{font-size:11px}
+ #heatOrder li{min-height:26px}
+ #panel.heatFinal .netResult{padding-block:3px}
+ #panel.heatFinal .netResult strong{font-size:24px}
+ #panel.heatFinal #netDrivers .netListRow{min-height:26px}
+ #panel.netPanel:is(.heatLobby,.heatEntry,.heatFinal) :is(button.netGo,button.netAlt){min-height:40px;padding-block:3px 5px}
+}
+@media(max-width:570px) and (orientation:landscape){
+ .htPB .htArt{display:none}
+ .htPB{gap:12%}
+ .htBoardBar strong{font-size:14px}
+ .htBoardBar span{font-size:10px}
+ #heatOrder li{font-size:11px}
+ #panel.heatFinal #netDrivers .netListRow{font-size:12px}
+}
+@media(max-width:570px) and (orientation:portrait){
+ #panel.netPanel.heatLobby[open]{height:min(95dvh,820px)}
+ .htLayout{
+   grid-template-columns:minmax(0,1fr);
+   grid-template-rows:clamp(95px,19dvh,168px) auto auto minmax(90px,1fr) auto
+ }
+ .htBoard{grid-area:auto}
+ .htDial strong{font-size:clamp(33px,min(9dvh,15cqw),62px)}
+ .htBoardBar strong{font-size:18px}
+ #heatOrder li{min-height:clamp(30px,4.55dvh,38px);font-size:clamp(12px,3.7vw,15px)}
+ #panel.netPanel:is(.heatLobby,.heatEntry,.heatFinal) :is(button.netGo,button.netAlt){min-height:clamp(46px,7.25dvh,58px)}
+}
+@media(max-width:370px){
+ .htStart .htArt,.htPB .htArt{display:none}
+ .htStart time{font-size:18px}
+ .htPB{gap:12%}
+ #panel.heatFinal .netResult strong{font-size:22px}
+ #panel.heatFinal .netResult span{font-size:11px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .heatGrid .htDial strong{animation:htPosition .24s steps(4) both}
+}
+@keyframes htPosition{from{transform:translateX(-12px)}to{transform:translateX(0)}}
+
+/* Tiltally Grid. Same button positions and touch targets as the previous
+   garage. A raised face is a button, an inset face is a readout. */
+@font-face{font-family:Grid;src:url(data:font/ttf;base64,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) format("truetype");font-display:swap;font-weight:100 900}
+:root{
+ --pixel:Grid,Inter,Arial,sans-serif;
+ --race:normal 700 1rem/1.08 var(--pixel);
+ --night:#101929;--gold:#ffcc42;--paper:#fff6dd;--foam:#61e5bc;--face:#324e70;--steel:#223652;
+ --px:clamp(2px,.46vmin,4px);--line:var(--px) solid var(--night);
+ --plate:inset 0 var(--px) #fff3,inset 0 calc(-1.5 * var(--px)) #10192960,0 var(--px) var(--night);
+ --well:inset 0 var(--px) #0e182a,0 var(--px) #ffffff20;
+ --trim:repeating-conic-gradient(#101929 0 25%,#fff6dd 0 50%);
+ --pop:#ffcc42;--box-blue:#346caa;--emboss:var(--plate);
+}
+#bayHome{background:#62b8eb;--pip:clamp(2px,.56vmin,5px)}
+#bayHome .vista{background:none;image-rendering:pixelated}
+#bayHome #bayScene:before{display:none}
+#bayModel,#pilotCanvas,#bayHome .tiltLogo img,.pixelToy{image-rendering:pixelated}
+#bayHome #pilotCanvas{filter:drop-shadow(2px 2px #101929b8)}
+#bayHome .tiltLogo{transform:none;margin-top:1.6%;width:clamp(128px,min(30vw,56dvh),468px)}
+#bayHome .tiltLogo img{filter:none}
+#bayHome .tiltLogo i{top:92%;right:6%;font:normal 700 clamp(11px,min(1.6vw,2.9dvh),22px)/1 var(--pixel);background:#db3443;letter-spacing:0;color:#fff6dd;border:var(--line);box-shadow:0 2px var(--night);border-radius:0;transform:none}
+#bayHome button{transition:none}
+#bayHead{pointer-events:none}
+#bayHead button{pointer-events:auto}
+#bayHome :is(.arQuick,.pilotBadge,.arCoins,.arGo,.gpSelect),#bayHome #bayLinks button,#bayHome #bayActions button,#bayHome #heatJoin{
+ --body:#324e70;--bezel:var(--pip);--dark:var(--night);
+ background:var(--body);color:var(--paper);border:var(--line);border-radius:0;
+ box-shadow:inset var(--bezel) var(--bezel) #fff3,inset calc(-1 * var(--bezel)) calc(-1.5 * var(--bezel)) #10192955,0 var(--bezel) var(--dark);
+ transform:none;font-family:var(--pixel);font-weight:700;font-style:normal
+}
+#bayHome .arQuick{--body:#254465}
+#bayHome .arQuick svg{filter:none;stroke-linejoin:miter;stroke-linecap:square;shape-rendering:crispEdges}
+#bayHome .arCoins{font-size:clamp(15px,min(3.85dvh,2.9vw),28px);--body:#223652;padding:.3em .52em}
+#bayHome .arCoins .toy,.arCoins .pixelToy{width:1.2em;height:1.2em;margin:0;filter:none;transform:none;position:static}
+#bayHome .arMoney{background:none;box-shadow:none;border:0}
+#bayHome .arBadge,#bayHome .pilotBadge b{border:var(--line);color:var(--night);background:var(--gold);border-radius:0;box-shadow:var(--plate);transform:none;display:grid;place-items:center;font-family:var(--pixel)}
+#bayHome .pilotBadge{--body:#223652;font-size:clamp(14px,min(2.5vw,4dvh),27px);padding-right:.5em}
+#bayHome .pilotBadge i{border-radius:0;background:linear-gradient(to right,var(--foam) var(--xp),#10223b var(--xp))}
+#bayHome .pilotBadge svg,.gpSelect .arIcon{color:var(--foam);stroke-linecap:square;shape-rendering:crispEdges}
+#bayHome #bayLinks button{height:14.5dvh;width:clamp(63px,17.2dvh,148px);--body:#3262a2}
+#bayHome #bayLinks .prizeBtn{--body:#754493}
+#bayHome #bayActions button{--body:#246ba6}
+#bayHome #bayActions button+button{--body:#137c73}
+#bayHome :is(#bayActions,#bayLinks) button .toy{height:65%;bottom:32%;transform:none;filter:none;width:74%;transition:none}
+#bayHome #bayLinks button .toy{height:68%;bottom:33%;width:74%}
+#bayHome :is(#bayActions,#bayLinks,.gpSelect,.arGo) strong{
+ font-family:var(--pixel);font-weight:700;font-style:normal;-webkit-text-stroke:0;
+ text-shadow:0 var(--px) var(--night);color:var(--paper);letter-spacing:0;white-space:nowrap
+}
+#bayHome #bayActions strong{font-size:clamp(12px,min(2.4vw,4.5dvh),38px)}
+#bayHome #bayLinks strong{font-size:clamp(11px,min(1.96vw,3.1dvh),26px);bottom:7%}
+#bayHome #bayLinks .arBadge{background:#e63743;color:white;right:-9%;top:-15%;font-size:clamp(11px,3.25dvh,24px)}
+#bayHome .gpSelect{--body:#172b43}
+#bayHome .gpSelect .modeButton{background:#324e70;box-shadow:var(--plate)}
+#bayHome .modeButton strong{font-size:clamp(16px,min(3.15vw,5.3dvh),44px)}
+#bayHome .modeButton .toy{height:77%;filter:none}
+#bayHome .circuitButton{font-size:clamp(12px,min(1.9vw,3.4dvh),25px);color:#d9eeff}
+#bayHome .circuitButton .courseIcon{stroke:var(--gold)}
+#bayHome .arGo{--body:#ffcc42;box-shadow:inset var(--pip) var(--pip) #ffef99,inset calc(-1 * var(--pip)) calc(-2 * var(--pip)) #df792f,0 var(--pip) var(--night)}
+#bayHome .arGo:before,#bayHome .arGo:after{
+ content:"";position:absolute;inset:var(--pip) auto calc(2 * var(--pip)) var(--pip);width:2.24em;
+ background:repeating-conic-gradient(#ed972c 0 25%,transparent 0 50%) 0 0/1.12em 1.12em;
+ font-size:clamp(10px,min(1.8vw,3.8dvh),33px);mask-image:none;animation:none;transform:none;opacity:1;z-index:-1
+}
+#bayHome .arGo:after{left:auto;right:var(--pip)}
+#bayHome .arGo strong{font-size:clamp(32px,min(6.45vw,12dvh),111px);color:var(--night);text-shadow:0 var(--pip) #ffec99}
+#bayHome .arGo:has(strong.long) strong{font-size:clamp(24px,min(4.42vw,8.5dvh),84px)}
+#bayHome #heatJoin{
+ position:absolute;top:max(2.1dvh,env(safe-area-inset-top));left:46%;translate:-50% 0;z-index:7;
+ height:clamp(42px,13dvh,112px);width:clamp(164px,min(30vw,60dvh),500px);
+ --body:#d93c3b;gap:5%;line-height:1.04;text-align:left;white-space:nowrap;
+ box-shadow:inset var(--pip) var(--pip) #ff8163,inset calc(-1 * var(--pip)) calc(-1.5 * var(--pip)) #8f2135,0 var(--pip) var(--night)
+}
+#heatJoin .dayArt{height:84%;width:22%;display:grid;place-items:center}
+#heatJoin .dayArt .toy{width:100%;height:100%;max-height:10.5dvh}
+#heatJoin .dayText{display:grid;align-content:center;gap:.17em}
+#heatJoin strong{font-size:clamp(15px,min(2.94vw,5.6dvh),46px);color:var(--paper);text-shadow:0 var(--px) #791931}
+#heatJoin small{font-size:clamp(11px,min(1.95vw,3.75dvh),29px);color:#fff6dd;display:flex;align-items:center;justify-content:space-between}
+#heatJoin time{background:var(--night);color:#ffda57;padding:.12em .38em;line-height:1}
+#heatJoin.lastCall time{background:var(--foam);color:var(--night)}
+#bayHome button:not(#pilot):active,#panel button:not(:disabled):active{scale:1;filter:brightness(1.12);transform:translateY(var(--px))}
+#bayHome button:hover{filter:brightness(1.09)}
+@media(orientation:landscape) and (max-aspect-ratio:3/2){
+ #bayHome #bayLinks button{width:11vw;height:10vw}
+ #bayHome .tiltLogo{width:27vw}
+ #bayHome #heatJoin{left:43.5%;width:27vw}
+ #heatJoin strong{font-size:2.8vw}
+ #bayHome .arQuick{width:6.2vw;height:6.2vw}
+ #bayHome .arCoins{font-size:2.45vw}
+}
+@media(orientation:portrait){
+ #bayHome .tiltLogo{width:37vw}
+ #bayHome .arCoins{font-size:3.6vw}
+ #bayHome #heatJoin{left:var(--l);translate:none;top:max(10.5dvh,calc(env(safe-area-inset-top) + 61px));width:43vw;height:clamp(44px,7.7dvh,88px)}
+ #heatJoin strong{font-size:4.6vw}
+ #heatJoin small{font-size:3.15vw}
+ #bayHome #bayLinks{top:max(21dvh,calc(env(safe-area-inset-top) + 121px));left:var(--l);flex-direction:row;gap:3vw}
+ #bayHome #bayLinks button{width:19vw;height:min(17vw,10dvh)}
+ #bayHome #bayLinks strong{font-size:3.4vw}
+ #bayHome .pilotBadge{font-size:4vw}
+ #bayHome #bayActions button{display:flex;align-items:center;gap:1.4vw}
+ #bayHome #bayActions strong{font-size:4.6vw}
+ #bayHome #bayActions button .toy{width:26%;height:73%;bottom:auto}
+ #bayHome .modeButton strong{font-size:4.42vw}
+ #bayHome .circuitButton{font-size:3.3vw}
+ #bayHome .arGo strong{font-size:9.75vw}
+ #bayHome .arGo:has(strong.long) strong{font-size:6.35vw}
+ #bayHome .arGo:before,#bayHome .arGo:after{font-size:2.5vw}
+}
+/* Common controls for every modal, including the menus reachable from
+   both a live session and the garage. Don't override positional transforms. */
+#panel[open]{--night:#101929;--yellow:#ffcc42;--green:#61e5bc;background:#223652;border:var(--line);border-radius:0;box-shadow:inset 0 3px #526f91,0 4px #101929;color:var(--paper)}
+#panel::backdrop{background:#0b1629b8;backdrop-filter:none}
+#panel[open] button,#panel[open] :is(input:not([type=range]),select,.arTag,.arBadge,.arWide,.classicLink){border-radius:0}
+#panel[open] button,#panel[open] button *{-webkit-text-stroke-width:0;text-shadow:none}
+#panel[open] svg:not(.courseIcon){stroke-linecap:square;stroke-linejoin:miter}
+#panel[open] #panelTitle{font-family:var(--pixel);font-style:normal;letter-spacing:0;-webkit-text-stroke:0;text-shadow:0 var(--px) #101929;color:var(--paper);line-height:1.07}
+#panel[open]>.eyebrow{font-family:Inter,sans-serif;font-style:normal;color:#b9d4ed;letter-spacing:0}
+#panel[open] button.x{background:#ce3841;border:var(--line);box-shadow:var(--plate);color:var(--paper);border-radius:0;transform:none}
+#panel[open] button.x svg{shape-rendering:crispEdges;stroke-width:3;filter:none}
+#panel[open] :is(button,input,select,a):focus-visible,#bayHome button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+#panel:is(.settings,.preferences,.garageView,.armodes,.network):not(.heatLobby)[open]{
+ background:repeating-conic-gradient(#1f324d 0 25%,transparent 0 50%) 0 0/36px 36px,#223652;
+ border:var(--line);border-radius:0;box-shadow:inset 0 3px #567394,0 4px #101929
+}
+#panel:is(.settings,.preferences,.garageView,.armodes,.network)[open] :is(.sub,.action,.pair button,.arB.poster,.seg button,.models button,.netAlt,.netGo,.netButton,.rankShortcut):not(.x){
+ background:#324e70;border:var(--line);color:var(--paper);box-shadow:var(--plate);transform:none;border-radius:0;font-family:var(--pixel);font-style:normal;letter-spacing:0
+}
+#panel:is(.settings,.preferences,.garageView,.network)[open] :is(.action,.selected,.netGo,button[aria-pressed=true]):not(.x){background:var(--gold);color:var(--night);border:var(--line);box-shadow:var(--plate)}
+#panel:is(.settings,.preferences,.garageView)[open] :is(.preferenceGrid section,.pair,.showcase,.seg,.voiceSetting select,.mixer,.models,.classicLink,.helpGrid){
+ border-radius:0;background:#14273e;box-shadow:var(--well);color:var(--paper)
+}
+#panel:is(.settings,.preferences)[open] .mixer{background:none;box-shadow:none}
+#panel:is(.settings,.preferences)[open] :is(.classicLink,.brief,.caption){color:#d1e0ee}
+#panel:is(.settings,.preferences)[open] :is(.mixer output,.preferenceGrid section>small,.helpGrid span){color:var(--foam)}
+#panel:is(.settings,.preferences)[open] input{accent-color:#ffcc42}
+#panel:is(.settings,.preferences)[open] .ghostToggle:before{border-radius:0}
+#panel.garageView[open] .teamList .pair{border-inline-start:6px solid var(--team)}
+#panel.garageView[open] .pair button{font-size:clamp(12px,2.2vmin,19px)}
+#panel.garageView[open] .pair button b{background:none;color:inherit;font-family:var(--pixel)}
+#panel.bay.armodes[open] .arB.poster{background:#324e70;padding:2%;gap:1.3vmin;box-shadow:var(--plate);border:var(--line)}
+#panel.bay.armodes[open] .arB.poster[aria-pressed=true]{background:#184952;box-shadow:inset 0 4px #61e5bc,0 3px #101929;outline:2px solid #61e5bc}
+#panel.bay.armodes[open] .arB.poster strong{font:700 clamp(16px,min(3.14vw,5.2dvh),38px)/1.12 var(--pixel);color:var(--paper);text-shadow:0 2px #101929}
+#panel.bay.armodes[open] .arB.poster em{font:700 clamp(11px,2.9vmin,16px)/1.2 Inter,sans-serif;background:none;color:#c4dfed}
+#panel.bay.armodes[open] .arB.poster .toy{transform:none;filter:none}
+/* Last column in a short viewport must never run under the coins or logo. */
+#bayHome #bayRace .arGo strong{color:#142139;text-shadow:0 var(--pip) #ffec99}
+#bayHome #bayRace .arGo:active strong{transform:translateY(1px)}
+#bayHome #bayActions button .toy{height:54%;bottom:40%}
+#bayHome #bayActions strong{padding-bottom:1px}
+#bayHome #heatJoin small{font-family:var(--pixel);text-transform:uppercase}
+#bayHome #heatJoin time{color:#ffda57;font:700 1.1em/1 var(--pixel)}
+#bayHome #heatJoin.lastCall time{color:var(--night)}
+#bayHome #heatJoin .dayArt svg{display:block}
+@media(orientation:landscape) and (max-aspect-ratio:19/10){
+ #bayHome .tiltLogo{width:26vw}
+ #bayHome #heatJoin{width:28vw;left:44%}
+ #heatJoin strong{font-size:2.87vw}
+ #bayHome .arCoins{font-size:2.35vw}
+}
+@media(orientation:landscape) and (max-aspect-ratio:3/2){
+ #bayHome .tiltLogo{width:24vw}
+ #bayHome #heatJoin{width:27vw;left:42%}
+ #bayHome #bayLinks strong{font-size:1.97vw}
+}
+@media(orientation:portrait){
+ #bayHome #pilot{clip-path:inset(0 0 39% 0)}
+ #bayHome #bayScene{top:55%}
+ #bayHome #bayActions button .toy{height:78%;bottom:auto}
+ #bayHome #bayRace #heatJoin{left:var(--l)}
+}
+#panel:is(.setup,.grid,.championship,.evPanel)[open]:not(.mobileNew){
+ background:#223652;border-radius:0;box-shadow:inset 0 3px #526f91,0 4px #101929
+}
+#game #panel[open]>button.x,#game #panel[open]>button.x:hover{
+ color:#fff6dd;border:var(--line);border-radius:0;box-shadow:var(--plate);background:#d93c3b
+}
+#game #panel[open]>h2#panelTitle{font-family:var(--pixel);font-style:normal;-webkit-text-stroke:0;text-shadow:0 2px #101929}
+#game #panel[open] .arCoins .pixelToy{width:1.14em;height:1.14em}
+#game #panel:is(.settings,.preferences,.garageView)[open] :is(.pair button,button.sub,button.action,.preferenceGrid button,.preferenceGrid select):not(.x){
+ border-radius:0;background:#324e70;color:var(--paper);box-shadow:var(--plate);border:2px solid var(--night);font-family:var(--pixel);font-style:normal
+}
+#game #panel:is(.settings,.preferences,.garageView)[open] :is(.pair button[aria-pressed=true],button.action):not(.x){
+ background:var(--gold);color:var(--night)
+}
+#game #panel.bay.armodes[open] button.poster.chosen{
+ background:#184952;box-shadow:inset 0 4px #61e5bc,0 3px #101929;outline:2px solid #61e5bc
+}
+#game #panel.bay.armodes[open] button.poster:before{display:none}
+#netFly.netPanel{background:#223652;color:var(--paper);border:var(--line);border-radius:0;box-shadow:var(--plate);backdrop-filter:none}
+#netFly.netPanel :is(button,.netPilot,.netPitRow,.netTimingRow,.netCopy,.netLink,kbd){border-radius:0;text-shadow:none}
+#netFly.netPanel .netTitle{font-family:var(--pixel);font-style:normal;color:var(--paper)}
+#netFly.netPanel button{background:#324e70;border:var(--line);box-shadow:var(--plate);font:700 clamp(12px,3.2vmin,19px)/1.1 var(--pixel);color:var(--paper)}
+#netFly.netPanel button.netGo,#netFly.netPanel button.on{background:var(--gold);color:var(--night)}
+#netFly.netPanel .netNote{color:var(--foam)}
+#netFly.netPanel button.netLink{color:#d1e2ef;background:#182d49}
+
+/* Tiltally pit bay. The workshop and pass keep their independent touch
+   scrollers and safe-area geometry. This skin only touches those panels. */
+#panel.mobileNew.bay:is(.arcustom,.arup,.arspec,.arvault,.arpack,.artasks,.arpass,.arpilot,.arshop,.arstore,.arview)[open]{
+ --bay-ink:#101929;--bay-panel:#223652;--bay-face:#324e70;--bay-lit:#5679a2;
+ --bay-light:#fff6dd;--bay-cool:#bdd5ee;--bay-gold:#ffcc42;--bay-hot:#ed4740;--bay-ok:#61e5bc;
+ --bay-line:clamp(2px,.32vmin,3px);
+ --bay-grid:repeating-conic-gradient(#10192924 0 25%,transparent 0 50%) 0 0/24px 24px;
+ --bay-shadow:inset 0 2px #52759b,inset 0 -3px #182945,0 2px var(--bay-ink);
+ --bay-yellow:inset 0 3px #fff2a3,inset 0 -3px #d88625,0 2px var(--bay-ink);
+ --bay-green:inset 0 3px #b4ffda,inset 0 -3px #269d87,0 2px var(--bay-ink);
+ --bay-red:inset 0 3px #ff9483,inset 0 -3px #ad2e3a,0 2px var(--bay-ink);
+ --bay-oct:polygon(25% 0,75% 0,75% 6%,87.5% 6%,87.5% 12.5%,94% 12.5%,94% 25%,100% 25%,100% 75%,94% 75%,94% 87.5%,87.5% 87.5%,87.5% 94%,75% 94%,75% 100%,25% 100%,25% 94%,12.5% 94%,12.5% 87.5%,6% 87.5%,6% 75%,0 75%,0 25%,6% 25%,6% 12.5%,12.5% 12.5%,12.5% 6%,25% 6%);
+ --tn-ink:var(--bay-ink);--tn-gold:var(--bay-gold);--tn-shine:var(--bay-ok);--tn-round:0px;--tn-edge:var(--bay-line);
+ --rwInk:var(--bay-ink);--rwRad:0px;--rwLine:var(--bay-line);
+ background:var(--bay-panel);color:var(--bay-light);scrollbar-color:var(--bay-lit) var(--bay-ink)
+}
+#panel.bay:is(.arcustom,.arup,.arspec,.arvault,.arpack,.artasks,.arpass,.arpilot,.arshop,.arstore,.arview)
+ :is(canvas,img){image-rendering:pixelated}
+#panel.bay:is(.arcustom,.arup,.arspec,.arvault,.arpack,.artasks,.arpass,.arpilot,.arshop,.arstore,.arview)
+ :is(.toy,.arIcon,.tnArt,.rwArt,.tnLock){
+ shape-rendering:crispEdges;stroke-linecap:square!important;stroke-linejoin:miter!important
+}
+#panel.bay:is(.arcustom,.arup,.arspec,.arvault,.arpack,.artasks,.arpass,.arpilot,.arshop,.arstore,.arview)
+ :is(button,b,i,strong,span,small,label,input,.spRow,.spTitle,.spNext,.rwMission,.pitBackdrop,.tnFlash,.rwItem,.rwChoice,.rwBar,.tnPlinth){
+ font-style:normal!important;-webkit-text-stroke:0!important;text-shadow:none!important;border-radius:0!important
+}
+#panel.bay:is(.arcustom,.arup,.arspec,.arvault,.arpack,.artasks,.arpass,.arpilot,.arshop,.arstore,.arview)
+ :is(.tnB,.tnCall,.tnMax,.tnFlash,.tnSaved,.tnLoad,.spRow,.spPool,.spTitle,.spNext,.rwBtn,.rwSummary,.rwBar,.rwGoal,
+ .rwKept,.rwCrate,.rwBox,.rwChoice,.rwLabels,.rwStep,.rwAdded,.arBadge,.arTag,.arCoins,.arInfo strong,.loot,
+ .driverTags,.dyeList,.bibPlate,.pitSave,.arWide,.arPart,.rwItem,.tnTab,.tnBadge),
+#panel.bay :is(.tnB,.tnCall,.tnSaved,.spRow,.spPool,.rwGoal,.rwXp,.rwLabels,.rwStep,.rwChoice,.rwKept,.rwBox,.rwItem,.rwCrate,
+ .vaultGrid,.driverTags,.dyeList) :is(b,strong,small,input,label,span){
+ font-family:var(--pixel)!important;font-weight:normal;letter-spacing:0;text-transform:uppercase
+}
+#panel.mobileNew.bay:is(.arcustom,.arup,.arspec,.arpack,.artasks,.arpass)>#panelTitle{
+ color:var(--bay-light);background:var(--bay-face);
+ box-shadow:inset 0 2px #6288aa,inset 0 -3px #213653;
+ font:normal clamp(25px,5.1vmin,50px)/1 var(--pixel);letter-spacing:0;
+ text-transform:uppercase;-webkit-text-stroke:0;text-shadow:2px 2px var(--bay-ink)
+}
+#panel.mobileNew.bay:is(.arcustom,.arup,.arspec)>#panelTitle:before{
+ width:.8em;height:.8em;margin-right:.36em;
+ background:repeating-conic-gradient(var(--bay-gold) 0 25%,var(--bay-ink) 0 50%) 0/50% 50%;
+ filter:none;box-shadow:0 2px var(--bay-ink);transform:none
+}
+#panel.mobileNew.bay:is(.arcustom,.arup,.arspec,.arvault,.arpack,.artasks,.arpass,.arpilot,.arshop,.arstore,.arview)>.x,
+#panel.mobileNew.bay .tnB.tnErase{
+ background:var(--bay-hot);box-shadow:var(--bay-red);border:var(--bay-line) solid var(--bay-ink);color:var(--bay-light)
+}
+#panel.mobileNew.bay:is(.arcustom,.arup,.arspec,.arpack,.artasks,.arpass)>.x svg,
+#panel.bay .rwBack svg{filter:none;stroke-linecap:square;shape-rendering:crispEdges}
+#panel.mobileNew.bay:is(.arcustom,.arup,.arspec,.arpack,.artasks,.arpass)>.arStatus{
+ background:var(--bay-ink);border:2px solid var(--bay-gold);color:var(--bay-light);border-radius:0
+}
+
+/* Interior roller doors, overhead work lights and the checked pit wall. */
+#panel.bay .tnStage{
+ background:#3f6182;
+ background-image:linear-gradient(90deg,transparent calc(100% - 3px),#2b405e 0),linear-gradient(#4d7292 0 2px,transparent 2px);
+ background-size:42px 24px
+}
+#panel.bay .tnStage:before{
+ inset:0 0 52%;mask-image:none;
+ background:
+   linear-gradient(90deg,#101929 0 4%,transparent 4% 96%,#101929 96%) center top/100% 100%,
+   url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='60' viewBox='0 0 72 60' preserveAspectRatio='none' shape-rendering='crispEdges'%3E%3Cpath fill='%23223652' d='M0 0h72v60H0z'/%3E%3Cpath fill='%23101929' d='M0 0h72v3H0zM0 8h72v2H0zM0 10h4v50H0zM68 10h4v50h-4zM7 20h58v40H7z'/%3E%3Cpath fill='%23537a9d' d='M4 10h1v50H4zM68 10h1v50h-1zM7 18h58v1H7zM9 22h54v38H9z'/%3E%3Cpath stroke='%23345172' stroke-width='2' d='M9 25h54M9 30h54M9 35h54M9 40h54M9 45h54M9 50h54M9 55h54'/%3E%3Cpath fill='%23101929' d='M13 5h46v8H13z'/%3E%3Cpath fill='%23a2dadc' d='M15 6h42v5H15z'/%3E%3Cpath fill='%23fff6dd' d='M15 6h42v3H15z'/%3E%3Cpath fill='%2361e5bc' d='M6 13h2v2H6z'/%3E%3Cpath fill='%23ffcc42' d='M10 13h2v2h-2z'/%3E%3C/svg%3E") center top/50% 100% repeat-x;
+ border-bottom:5px solid var(--bay-ink);box-shadow:0 3px var(--bay-gold),0 6px var(--bay-ink)
+}
+#panel.bay .tnStage:after{
+ inset:calc(48% - 24px) 0 auto;height:16px;
+ border-block:3px solid var(--bay-ink);box-sizing:content-box;
+ background:repeating-conic-gradient(#bdd5ee 0 25%,#223652 0 50%) center/16px 16px;
+ box-shadow:none
+}
+#panel.bay .tnPlinth{
+ border:0;clip-path:var(--bay-oct);background:var(--bay-ink);box-shadow:none
+}
+#panel.bay .tnPlinth:before,#panel.bay .tnPlinth i,#panel.bay .tnPlinth:after{
+ border:0;clip-path:var(--bay-oct);box-shadow:none;border-radius:0;inset:2% 1% 7%;
+ background:linear-gradient(#ccdfec 0 50%,#8ba7c1 50% 95%,#557792 95%)
+}
+#panel.bay .tnPlinth i{
+ inset:5% 2.5% 11%;background:repeating-linear-gradient(90deg,var(--bay-gold) 0 10px,var(--bay-ink) 10px 20px)
+}
+#panel.bay .tnPlinth:after{
+ inset:9% 4.5% 15%;background:var(--bay-grid),#324e70
+}
+#panel.bay :is(.tnRack,.tnParts,.spBoard){
+ background:var(--bay-grid),var(--bay-panel);box-shadow:none
+}
+#panel.bay :is(.tnBase,.spBase,.rwBar){
+ background:var(--bay-panel);box-shadow:inset 0 2px #537591;color:var(--bay-light)
+}
+#panel.bay.mobileNew :is(.tnB,.rwBack,.rwAction,.rwNav .rwBtn),
+#panel.bay.mobileNew .tnB:is(.tnTab,.tnPilot,.tnRemove,.tnBoost,.tnLoad,.spControl,.spLink),
+#panel.bay .spRow{
+ background:var(--bay-face);box-shadow:var(--bay-shadow);
+ border:var(--bay-line) solid var(--bay-ink);color:var(--bay-light);transition:none
+}
+#panel.mobileNew.bay .tnB:is(.tnGold,.tnTab[aria-pressed=true],.spDone),
+#panel.mobileNew.bay .rwBtn.rwAction.gold,#panel.bay.arpilot .pitSave,
+#panel.mobileNew.bay:is(.arview,.arstore,.arshop) .arB.arWide.arRed{
+ background:var(--bay-gold);box-shadow:var(--bay-yellow);color:var(--bay-ink);transform:none
+}
+#panel.bay.mobileNew .tnB:is(.tnGold.check,.spAdd:not(:disabled)),
+#panel.bay.mobileNew .rwMission .rwAction.done{
+ background:var(--bay-ok);box-shadow:var(--bay-green);color:var(--bay-ink)
+}
+#panel.bay.mobileNew .tnB.tnGold.earn{color:var(--bay-light);background:var(--bay-face);box-shadow:var(--bay-shadow)}
+#panel.bay.mobileNew .tnB.tnMoney,#panel.bay.mobileNew .tnB.tnBadge,
+#panel.bay .rwXp b,#panel.bay .rwSummary>.arCoins{
+ background:var(--bay-ink);box-shadow:inset 0 2px #0a111d,0 2px var(--bay-lit);
+ border-color:var(--bay-ink);color:var(--bay-gold)
+}
+#panel.bay .tnMoney .arCoins,#panel.bay .tnBoost .arIcon{color:var(--bay-gold)}
+#panel.bay .tnSwitch{background:#1a2942;color:var(--bay-cool);box-shadow:inset 0 2px #101929}
+#panel.bay .tnSwitch:after{border-radius:0;background:var(--bay-light);box-shadow:inset 0 -2px #90a2af}
+#panel.bay [aria-pressed=true] .tnSwitch{background:var(--bay-ok);color:var(--bay-ink);box-shadow:inset 0 2px #269d87}
+#panel.bay .tnCall span{color:var(--bay-cool);font-size:clamp(13px,2.4vmin,20px)}
+#panel.bay .tnCall strong{color:var(--bay-light);font-size:clamp(18px,3.5vmin,39px)}
+#panel.bay .tnCall strong em{color:var(--bay-cool)}
+#panel.bay .tnCall strong b,#panel.bay .tnCall .arIcon,#panel.bay .tnMax{color:var(--bay-ok)}
+#panel.bay .tnArt{stroke:var(--bay-ink);filter:drop-shadow(0 2px #10192988)}
+#panel.bay .tnTab .tnArt{filter:none}
+#panel.bay.mobileNew .tnB.tnTab{font-size:clamp(13px,2.3vmin,23px);padding-bottom:6px}
+#panel.bay.mobileNew .tnB.tnTile,#panel.bay.mobileNew .tnB.tnCard{
+ background:linear-gradient(0deg,#2a4362 0 35%,transparent 35%),var(--bay-grid),#3d6084;
+ box-shadow:var(--bay-shadow)
+}
+#panel.bay.mobileNew .tnB.tnCard[aria-pressed=true],#panel.bay.mobileNew .tnB.tnLoad[aria-pressed=true]{
+ background:linear-gradient(0deg,#224062 0 35%,transparent 35%),var(--bay-grid),#527aa4;
+ box-shadow:inset 0 0 0 3px var(--bay-gold),0 2px var(--bay-ink);color:var(--bay-gold)
+}
+#panel.bay .tnCard b,#panel.bay .tnBank.body b{font-size:clamp(16px,3.1vmin,30px)}
+#panel.bay .tnCard strong{color:var(--bay-cool);font-size:clamp(14px,2.5vmin,24px)}
+#panel.bay .tnMarks{transform:none}
+#panel.bay .tnMarks i,#panel.bay .spValue .tnMarks i{border:1px solid var(--bay-ink);background:#162840}
+#panel.bay .tnMarks i.fitted{background:var(--bay-gold);box-shadow:inset 0 2px #fff29c}
+#panel.bay .tnMarks i.planned{background:var(--bay-ok);box-shadow:inset 0 2px #afffdc}
+#panel.bay .tnPlus,#panel.bay .spLink b{
+ color:var(--bay-ink);background:var(--bay-ok);box-shadow:0 2px var(--bay-ink);border-color:var(--bay-ink)
+}
+#panel.bay .tnBadge span,#panel.bay .tnTeam,#panel.bay .tnLoad .tnIndex,#panel.bay .tnB>.tnLock{
+ background:var(--bay-ink);color:var(--bay-light)
+}
+#panel.bay .tnB>.tnTick,#panel.bay .tnBadge.won span,#panel.bay .tnLoad>.arIcon{color:var(--bay-ok);background:var(--bay-ink)}
+#panel.bay.mobileNew .tnB.tnBadge.won{border-color:var(--bay-ok)}
+#panel.bay.mobileNew .tnBank{scrollbar-color:var(--bay-lit) var(--bay-ink)}
+#panel.bay.mobileNew .tnTile.target{outline:3px solid var(--bay-gold);outline-offset:0}
+#panel.bay .tnChip,#panel.bay .arColour:not(.arWheel){
+ background:linear-gradient(90deg,var(--body,var(--a)) 0 56%,var(--edge,var(--c)) 56% 65%,var(--stripe,var(--b)) 65% 82%,var(--body,var(--a)) 82% 90%,var(--stripe,var(--b)) 90%);
+ box-shadow:inset 0 3px #ffffff4d,inset 0 -4px #1019294d
+}
+#panel.bay .tnRim,#panel.bay .arWheel.rim{clip-path:var(--bay-oct);box-shadow:inset 0 2px #7996b6}
+#panel.bay .tnGlow,#panel.bay .arColour.glow{
+ position:relative;transform:none;background:var(--metal,var(--a));box-shadow:inset 0 2px #fff7,0 3px var(--bay-ink)
+}
+#panel.bay .arColour.glow{height:12px}
+#panel.bay .tnGlow:after{border-radius:0;inset:25% 10% 50%}
+#panel.bay.mobileNew .tnB.tnVacant{background:var(--bay-ink);border:2px dashed var(--bay-lit);box-shadow:none}
+#panel.bay .tnFlash{
+ transform:translateX(-50%);background:var(--bay-gold);color:var(--bay-ink);border:2px solid var(--bay-ink);box-shadow:0 3px var(--bay-ink);
+ font-family:var(--pixel);font-weight:normal;animation:tnFade 1.8s step-end both
+}
+#panel.bay .tnTile.target:after{content:none}
+#panel.bay .spValue .tnMarks i.fitted{background:var(--bonus);box-shadow:inset 0 2px #ffffff80}
+#panel.bay .spPool{color:var(--bay-cool)}
+#panel.bay .spPool strong{color:var(--bay-gold)}
+#panel.bay .spNext{background:var(--bay-ink);color:var(--bay-cool)}
+#panel.bay .spTitle{color:var(--bay-light)}
+#panel.bay.arspec .spValue b{font-size:clamp(14px,min(3.25vw,4.6dvh),31px)}
+#panel.bay.arspec .spValue small{font-size:clamp(11px,min(2vw,3.1dvh),19px)}
+#panel.bay.arspec .tnB.spControl{font-size:clamp(25px,5.6vmin,49px);padding:0}
+#panel.bay.arspec .tnB:disabled{background:var(--bay-panel);color:#7992ad;opacity:1;filter:none;box-shadow:inset 0 2px var(--bay-ink)}
+@keyframes tnFade{to{opacity:0}}
+
+/* Vault and pass. The accent bar stays visible on narrow free tiles. */
+#panel.mobileNew.bay:is(.arvault,.arpilot,.arshop,.arstore,.arview)[open]{
+ background:var(--bay-panel);border:3px solid var(--bay-ink);
+ box-shadow:inset 0 3px var(--bay-lit),inset 0 -3px #192945,0 4px var(--bay-ink);border-radius:0
+}
+#panel.mobileNew.bay:is(.arvault,.arpilot,.arshop,.arstore,.arview)>#panelTitle{
+ font:normal clamp(25px,5.8dvh,45px)/1.1 var(--pixel);letter-spacing:0;color:var(--bay-light);
+ text-transform:uppercase;-webkit-text-stroke:0;text-shadow:2px 2px var(--bay-ink);margin-right:46px
+}
+#panel.mobileNew.bay:is(.arshop,.arstore,.arview)>.eyebrow{
+ color:var(--bay-ok);font:normal clamp(14px,2.6dvh,21px)/1.1 var(--pixel);letter-spacing:0
+}
+#panel.bay.arvault .vaultGrid{gap:clamp(8px,1.3vw,18px)}
+#panel.bay.arvault .vaultGrid .arB.loot{
+ --band:#87cfff;
+ background:linear-gradient(0deg,#142641 0 25%,transparent 25%),var(--bay-grid),var(--bay-face);
+ border:var(--bay-line) solid var(--bay-ink);box-shadow:inset 0 4px var(--band),inset 0 -2px #1c3651,0 2px var(--bay-ink)
+}
+#panel.bay.arvault .arB.loot:nth-child(2){--band:var(--bay-ok)}
+#panel.bay.arvault .arB.loot:nth-child(3){--band:var(--bay-gold)}
+#panel.bay.arvault .arB.loot:nth-child(4){--band:#ff826d}
+#panel.bay.arvault .arB.loot:nth-child(5){--band:#a3adff}
+#panel.bay.arvault .loot strong{color:var(--bay-light);line-height:1;text-transform:uppercase;font-size:clamp(15px,2.4vw,26px)}
+#panel.bay.arvault .loot .toy{filter:drop-shadow(0 3px var(--bay-ink))}
+#panel.bay.arvault .vaultGrid .arBadge{
+ background:var(--bay-hot);box-shadow:inset 0 2px #ff9483,0 2px var(--bay-ink);transform:none;
+ color:var(--bay-light);font-size:clamp(15px,3vmin,22px);border:2px solid var(--bay-ink);padding:.08em .18em
+}
+#panel.bay.arvault .arPassMeter .arInfo strong{color:var(--bay-light)}
+#panel.bay.arvault .arXP,#panel.bay .rwProgress{
+ border:2px solid var(--bay-ink);border-radius:0;background:#111f34
+}
+#panel.bay.arvault .arXP{height:14px}
+#panel.bay.arvault .arXP i,#panel.bay .rwProgress i,#panel.bay .rwGoal .rwProgress i{
+ background:repeating-linear-gradient(90deg,transparent 0 10px,#122d4688 10px 12px),var(--bay-ok);
+ box-shadow:inset 0 2px #d1ffcc88
+}
+#panel.bay .rwSummary{color:var(--bay-light);font-size:clamp(15px,2.9vmin,23px)}
+#panel.bay .rwXp>div{font-size:.95em;line-height:1}
+#panel.bay .rwXp b,#panel.bay .rwSummary>.arCoins{font-family:var(--pixel);font-weight:normal}
+#panel.bay .rwStage{
+ background:linear-gradient(#101929 0 4px,transparent 4px calc(100% - 4px),#101929 0),var(--bay-grid),#2a4464
+}
+#panel.bay .rwStage:before{content:none}
+#panel.bay :is(.rwBar,.rwGoal,.rwLabels,.rwStep){font-weight:normal;color:var(--bay-light)}
+#panel.bay .rwBar{font-size:clamp(15px,2.7vmin,24px)}
+#panel.bay .rwBar .rwAuto{color:var(--bay-ok)}
+#panel.bay .rwBtn{font-size:clamp(17px,3.6vmin,31px)}
+#panel.bay .rwAction .arCoins{color:inherit}
+#panel.bay .rwBar.rwSingle{font-size:clamp(19px,3.5vmin,32px)}
+#panel.bay .rwMedal,#panel.bay .rwChoice>div,#panel.bay .rwCrate,#panel.bay .rwKept{background:none}
+#panel.bay .rwM0,#panel.bay .rwC0{--band:#87cdff}
+#panel.bay .rwM1,#panel.bay .rwC1{--band:#9f9bff}
+#panel.bay .rwM2,#panel.bay .rwC2{--band:#ff826d}
+#panel.bay .rwMission,#panel.bay .rwChoice{
+ border:var(--bay-line) solid var(--bay-ink);
+ background:linear-gradient(0deg,#223652 0 43%,transparent 43%),var(--bay-grid),var(--bay-face);
+ box-shadow:inset 0 5px var(--band),inset 0 -3px #17263f,0 3px var(--bay-ink)
+}
+#panel.bay .rwMission.taken{--band:var(--bay-ok)}
+#panel.bay .rwMedal svg,#panel.bay .rwChoice .rwArt{
+ transform:none;filter:drop-shadow(0 3px var(--bay-ink))
+}
+#panel.bay .rwGoal b,#panel.bay .rwChoice span{font-size:clamp(17px,3.35vmin,32px);line-height:1.04;color:var(--bay-light)}
+#panel.bay .rwGoal>div{font-size:clamp(14px,2.8vmin,24px);color:var(--bay-ok);text-shadow:none}
+#panel.bay .rwMission .rwAction:disabled:not(.done){
+ background:var(--bay-ink);color:var(--bay-gold);box-shadow:inset 0 2px #091324,0 2px #3d5771;opacity:1
+}
+#panel.bay .rwAdded,#panel.bay .rwBox b{
+ background:var(--bay-ink);padding:.05em .28em .12em;color:var(--bay-gold);box-shadow:0 3px #13213a;transform:none
+}
+#panel.bay .rwChoice small{
+ background:var(--bay-gold);color:var(--bay-ink);box-shadow:var(--bay-yellow);
+ border:2px solid var(--bay-ink);padding:.4em .7em;font-size:clamp(15px,2.7vmin,23px)
+}
+#panel.bay .rwBox>.toy{filter:drop-shadow(0 5px var(--bay-ink))}
+#panel.bay .rwSpark{
+ background:var(--bay-light);
+ clip-path:polygon(40% 0,60% 0,60% 24%,76% 24%,76% 40%,100% 40%,100% 60%,76% 60%,76% 76%,60% 76%,60% 100%,40% 100%,40% 76%,24% 76%,24% 60%,0 60%,0 40%,24% 40%,24% 24%,40% 24%)
+}
+#panel.bay .rwLabels{background:var(--bay-panel);border-color:var(--bay-ink)}
+#panel.bay .rwLabels>b{color:var(--bay-gold)}
+#panel.bay .rwLabels>b:last-child{color:var(--bay-light)}
+#panel.bay .rwStep:before{background:var(--bay-lit)}
+#panel.bay .rwStep b{background:var(--bay-face);color:var(--bay-light);box-shadow:inset 0 2px #ffffff35}
+#panel.bay .rwStep.cleared:before,#panel.bay .rwStep.cleared b{background:var(--bay-ok);color:var(--bay-ink)}
+#panel.bay .rwStep.target b{background:var(--bay-gold);color:var(--bay-ink);box-shadow:0 0 0 2px var(--bay-light)}
+#panel.bay .rwItem,#panel.bay .rwItem.pro{
+ --band:#80c7f6;
+ color:var(--bay-light);background:var(--bay-grid),var(--bay-face);
+ box-shadow:inset 0 3px var(--band),inset 0 -3px #1e344e,0 2px var(--bay-ink)
+}
+#panel.bay .rwItem.pro{--band:var(--bay-gold);background:var(--bay-grid),#494272}
+#panel.bay .rwItem.bonus{--band:var(--bay-ok)}
+#panel.bay .rwItem.pro .rwZone b{font-size:clamp(18px,3.8vmin,32px)}
+#panel.bay .rwItem span i{color:var(--bay-gold);line-height:1.15}
+#panel.bay .rwItem b,#panel.bay .rwItem span{font-size:clamp(15px,2.9vmin,24px);line-height:1.08}
+#panel.bay .rwItem .rwState{background:var(--bay-ink);padding:2px}
+#panel.bay .rwBook{scrollbar-color:var(--bay-lit) var(--bay-ink)}
+
+/* Team locker, number plate, and shop. */
+#panel.bay.arpilot .pitBackdrop{
+ border-color:var(--bay-ink);background:linear-gradient(#476b91 0 65%,#223652 65% 68%,#ffcc42 68% 71%,#223652 71% 73%,#324e70 73%)
+}
+#panel.bay .pitBackdrop:before{
+ background:repeating-conic-gradient(#fff6dd1c 0 25%,transparent 0 50%) 0/36px 36px;
+ transform:none
+}
+#panel.bay .pitPortrait{filter:drop-shadow(-2px 0 var(--bay-ink)) drop-shadow(2px 0 var(--bay-ink))}
+#panel.bay .bibPlate{
+ background:var(--bay-gold);border:3px solid var(--bay-ink);padding:0 .17em .06em;
+ box-shadow:var(--bay-yellow);color:var(--bay-ink);line-height:1
+}
+#panel.bay.arpilot :is(.driverTags label,.dyeList b){font-size:clamp(17px,3.65vmin,26px);color:var(--bay-light)}
+#panel.bay.arpilot .driverTags input{
+ font-size:clamp(18px,3.1vw,26px);border:2px solid var(--bay-ink);background:#142338;
+ color:var(--bay-light);box-shadow:inset 0 2px #0d1623,0 2px var(--bay-lit);caret-color:var(--bay-gold)
+}
+#panel.bay.arpilot .driverTags input::placeholder{color:#9cb8d6}
+#panel.bay.arpilot .dyeList button{
+ border:2px solid var(--bay-ink);background:var(--dye,var(--bay-face));
+ box-shadow:inset 0 2px #ffffff55,inset 0 -3px #10192966,0 2px var(--bay-ink)
+}
+#panel.bay.arpilot .dyeList button[aria-pressed=true]{outline:3px solid var(--bay-gold);outline-offset:0}
+#panel.bay.arpilot .faces .changeSeat{
+ background:var(--bay-face);box-shadow:var(--bay-shadow);font-size:clamp(16px,4vmin,26px);line-height:1
+}
+#panel.bay.arpilot .changeSeat small{font-size:.86em;color:var(--bay-ok)}
+#panel.bay.arpilot .pitSave{border:var(--bay-line) solid var(--bay-ink);font-size:clamp(21px,5.8vmin,39px)}
+#panel.bay:is(.arshop,.arstore,.arview) .arB:is(.arWide,.arBundle),
+#panel.mobileNew.bay.arstore .arSlots button{
+ background:var(--bay-face);border:var(--bay-line) solid var(--bay-ink);box-shadow:var(--bay-shadow);color:var(--bay-light)
+}
+#panel.bay.arshop .arBundle .arInfo strong{font-size:clamp(18px,4.7vw,23px);color:var(--bay-light)}
+#panel.bay.arshop .arBundle .arInfo small,#panel.bay:is(.arshop,.arview,.arstore) .arHint{color:var(--bay-cool)}
+#panel.bay:is(.arshop,.arstore) .arTag{
+ background:var(--bay-ink);color:var(--bay-gold);font-size:clamp(14px,3.8vw,18px);line-height:1
+}
+#panel.bay.arstore .arSlots .arPart{font-size:clamp(15px,3.4vmin,19px);line-height:1.1}
+#panel.bay.arview #bayPreview,#panel.bay.arpack .rwKept #bayPreview{outline:2px solid var(--bay-ink);border-radius:0}
+#panel.mobileNew.bay:is(.arcustom,.arup,.arspec,.arpack,.artasks,.arpass,.arvault,.arpilot,.arshop,.arview,.arstore)
+ button:enabled:active{
+ transform:translateY(2px);scale:1;box-shadow:inset 0 2px #10192955;filter:none
+}
+#panel.mobileNew.bay:is(.arcustom,.arup,.arspec,.arpack,.artasks,.arpass,.arvault,.arpilot,.arshop,.arview,.arstore)
+ button:focus-visible{
+ outline:3px solid var(--bay-light);outline-offset:-4px;z-index:2
+}
+@media (prefers-reduced-motion:no-preference){
+ #panel.bay .tnCard.installed .tnArt,#panel.bay .tnBadge.unlocked,#panel.bay .rwChoice,#panel.bay .rwKept b{
+  animation-name:bayPop;animation-timing-function:steps(3)
+ }
+ #panel.bay .tnCard.installed .tnMarks i.fitted{animation-name:bayMark;animation-timing-function:steps(2)}
+ #panel.bay .rwCrate .rwBox>.toy{animation:bayLift 2s steps(4) infinite}
+ #panel.bay .rwCrate .rwSpark{animation-name:bayTwinkle;animation-timing-function:steps(3)}
+ #panel.bay .rwAdded{animation-timing-function:steps(7)}
+ @keyframes bayPop{0%{transform:translateY(8px)}60%{transform:translateY(-4px)}100%{transform:none}}
+ @keyframes bayMark{25%{background:var(--bay-light);box-shadow:none}}
+ @keyframes bayLift{0%,100%{transform:none}50%{transform:translateY(-8px)}}
+ @keyframes bayTwinkle{0%,100%{opacity:.25}50%{opacity:1}}
+}
+
+/* Keep the larger pixel glyphs inside the existing phone controls. */
+#panel.bay.arstore .arSlots .arPart span{min-width:0;overflow-wrap:anywhere}
+#panel.bay .rwBook .rwItem b{font-size:clamp(13px,2.9vmin,24px)}
+#panel.bay.mobileNew .tnB.tnErase{background:var(--bay-hot);box-shadow:var(--bay-red)}
+#panel.bay .tnBadge .tnChip{border-radius:0}
+@media (orientation:portrait){
+ #panel.bay .rwMission,#panel.bay .rwChoice{
+  background:linear-gradient(90deg,transparent 0 22%,#223652 22%),var(--bay-grid),var(--bay-face);
+  box-shadow:inset 4px 0 var(--band),inset 0 -3px #17263f,0 3px var(--bay-ink)
+ }
+ #panel.bay .rwChoice{background:linear-gradient(90deg,transparent 0 37%,#223652 37%),var(--bay-grid),var(--bay-face)}
+ #panel.bay .rwBar{font-size:clamp(13px,3.5vw,19px)}
+ #panel.bay .rwChoice small{padding-inline:5px}
+ #panel.bay .rwChoice span{font-size:clamp(16px,4.7vw,24px)}
+ #panel.bay.arspec .spPreset b{font-size:clamp(12px,3.4vw,23px)}
+ #panel.mobileNew.bay.arup .tnB.spLink{padding-inline:6px}
+ #panel.bay :is(.arSlots,.driverTags) input{font-size:17px}
+ #panel.bay.arstore .arSlots .arPart{padding:7px;font-size:clamp(13px,3.75vw,17px)}
+}
+@media(max-width:500px){
+ #panel.mobileNew.bay:is(.arup,.arspec)>#panelTitle:before{display:none}
+ #panel.mobileNew.bay:is(.arcustom,.arup,.arspec,.arpack,.artasks,.arpass)>#panelTitle{font-size:clamp(19px,5.85vw,25px)}
+ #panel.bay .tnB.tnMoney .arCoins{font-size:clamp(14px,3.8vw,17px)}
+ #panel.bay .tnB.tnMoney .arCoins .coin{width:16px;height:16px}
+ #panel.bay .tnB.tnMoney .arCoins{gap:3px}
+ #panel.mobileNew.bay.arspec .tnB.tnPilot{font-size:16px;padding-inline:7px}
+ #panel.bay .tnTab span{font-size:clamp(12px,3.4vw,16px)}
+ #panel.bay .rwXp>div{font-size:13px}
+ #panel.bay .rwMission .rwAction{font-size:15px;gap:3px}
+ #panel.bay .rwMission .rwAction.done .rwArt{width:1em}
+ #panel.bay .rwBar .rwAction{font-size:16px;gap:3px}
+ #panel.bay .arBundle .arInfo small{font-size:11px}
+}
+@media(max-width:365px){
+ #panel.bay .rwBar,#panel.bay .rwXp>div{font-size:12px}
+ #panel.bay .rwBar .rwAction{padding-inline:6px}
+ #panel.bay .rwMission .rwAction{font-size:14px}
+ #panel.bay .rwGoal b{font-size:15px}
+ #panel.bay .rwXp>div{width:81px}
+ #panel.bay .tnCall span{font-size:12px}
+ #panel.bay.arstore .arSlots .arPart{padding:5px}
+ #panel.bay.arstore .arSlots .arColour{width:23px;height:23px}
+ #panel.bay.arstore .arSlots .arColour.glow{height:10px}
+ #panel.bay.arshop .arBundle{padding:7px;gap:6px}
+ #panel.bay.arshop .arBundle>.toy{width:36px;height:36px}
+ #panel.bay.arshop .arBundle .arInfo strong{font-size:16px}
+}
+@media(orientation:landscape) and (max-width:720px){
+ #panel.bay.arspec .spPreset b{font-size:clamp(10px,1.88vw,13px)}
+ #panel.bay.arspec .spValue b{font-size:clamp(13px,2.5vw,17px)}
+ #panel.bay .tnGp .tnBoost{font-size:14px}
+ #panel.bay .tnCard b{font-size:15px}
+ #panel.bay .tnCard strong{font-size:13px}
+ #panel.bay .rwGoal b{font-size:15px}
+ #panel.bay .rwXp b{display:none}
+}
+
+/* The circuit book, championship tables and driver records share a tile
+   palette. Keep the original scroll regions and touch target sizes. */
+#panel:is(.picker,.championship,.cabinet),#worldTimes {
+ --tour-ink:#101929;--tour-mid:#223652;--tour-high:#324e70;
+ --tour-text:#fff6dd;--tour-sub:#c3d3e0;--tour-mint:#61e5bc;--tour-gold:#ffcc42;
+ --tour-key:inset 0 2px #52749a,inset 0 -3px #1a2a45,0 2px #101929;
+ --tour-pressed:inset 0 2px #aaffdb,inset 0 -3px #21a58b,0 2px #101929;
+ --tour-go:inset 0 3px #fff09a,inset 0 -3px #d9872d,0 2px #101929;
+ --tour-grid:repeating-conic-gradient(#ffffff0a 0 25%,transparent 25% 50%) 0 0/16px 16px;
+ --tour-progress:repeating-linear-gradient(90deg,#61e5bc 0 8px,#329d8b 8px 10px)
+}
+#panel:is(.picker,.championship,.cabinet)[open],#worldTimes[open] {
+ border-color:var(--tour-ink);border-radius:0;color:var(--tour-text);
+ background:var(--tour-mid);
+ box-shadow:inset 0 3px #456489,inset 0 -3px #1a2a45,0 4px var(--tour-ink)
+}
+#panel:is(.picker,.championship,.cabinet)[open]>.eyebrow {color:var(--tour-mint)}
+#panel:is(.picker,.championship,.cabinet)[open]>.eyebrow:before {transform:none;background:var(--tour-grid),var(--tour-high)}
+#panel:is(.picker,.championship,.cabinet)[open]>h2#panelTitle,#worldTimes h2 {
+ font:400 clamp(24px,5.5vmin,40px)/1.12 var(--pixel);text-transform:uppercase;
+ letter-spacing:0;color:var(--tour-text);text-shadow:none;-webkit-text-stroke:0
+}
+#panel:is(.picker,.championship,.cabinet) .courseIcon {
+ shape-rendering:crispEdges;stroke:var(--tour-mint);stroke-linejoin:miter;stroke-miterlimit:2;filter:none
+}
+#panel:is(.picker,.championship,.cabinet) .courseIcon circle {stroke:var(--tour-ink)}
+#panel:is(.picker,.championship,.cabinet) .courseIcon circle:last-child {fill:var(--tour-gold)}
+#panel.championship[open] button.ch-btn,#panel.picker:has(#choices) .seg button,
+#panel.log.cabinet .cbTabs button,#panel.log.cabinet .cbGo,
+#worldTimes .wrHeader button,#worldTimes :is(.wrForm,.wrMessage,.wrNav) button {
+ font:400 clamp(14px,2.2vmin,18px)/1.12 var(--pixel);letter-spacing:0;text-transform:uppercase;
+ border:2px solid var(--tour-ink);border-radius:0;clip-path:none;
+ color:var(--tour-text);background:var(--tour-high);box-shadow:var(--tour-key);
+ text-shadow:none;transition:none;transform:none
+}
+#panel.championship[open] button.ch-btn[aria-pressed=true],#panel.picker:has(#choices) .seg button.selected,
+#panel.log.cabinet .cbTabs button[aria-pressed=true],#worldTimes .wrNav button[aria-pressed=true] {
+ color:var(--tour-ink);background:var(--tour-mint);box-shadow:var(--tour-pressed)
+}
+#panel.championship.ch-confirm[open] button.ch-go,#panel.log.cabinet .cbGo,
+#worldTimes :is(.wrForm,.wrMessage) button.wrPrimary {
+ color:var(--tour-ink);background:var(--tour-gold);box-shadow:var(--tour-go);
+ font-size:clamp(16px,2.8vmin,22px);clip-path:none
+}
+#panel:is(.picker,.championship,.cabinet)[open]>.x,#worldTimes .wrHeader button:last-child {
+ background:#ed4740;color:var(--tour-text);border:2px solid var(--tour-ink);
+ border-radius:0;box-shadow:inset 0 2px #ff9380,inset 0 -3px #ad2f3e,0 2px var(--tour-ink)
+}
+#panel:is(.picker,.championship,.cabinet)[open] button:focus-visible,#worldTimes button:focus-visible {
+ outline:2px solid var(--tour-text);outline-offset:-4px
+}
+
+/* The active circuit has a gold selection cursor as well as its outline. */
+#panel.picker[open]>h2#panelTitle {background:var(--tour-mid)}
+#panel.picker[open] #choices button {
+ position:relative;isolation:isolate;background:var(--tour-ink);color:var(--tour-text);
+ box-shadow:inset 0 2px #456489,inset 0 -2px #182840;
+ border:2px solid var(--tour-ink);border-radius:0;text-shadow:none;transform:none
+}
+#panel.picker[open] #choices button:before {
+ content:"";position:absolute;inset:0 auto 0 0;width:88px;z-index:-1;pointer-events:none;
+ background:var(--tour-grid),#1c3049;border-right:2px solid var(--tour-mid)
+}
+/* Override the legacy shared red selected border in pitwall.css. */
+#panel.picker[open] #choices button.chosen {
+ border:2px solid var(--tour-gold)!important;background:var(--tour-high)!important;box-shadow:0 2px var(--tour-ink)!important
+}
+#panel.picker:has(#choices) .seg button.selected {
+ border:2px solid var(--tour-ink)!important;background:var(--tour-mint)!important;box-shadow:var(--tour-pressed)!important
+}
+#panel.picker[open] #choices button.chosen:after {
+ content:"";position:absolute;left:0;top:calc(50% - 8px);width:9px;height:15px;background:var(--tour-gold);
+ clip-path:polygon(0 0,3px 0,3px 3px,6px 3px,6px 6px,9px 6px,9px 9px,6px 9px,6px 12px,3px 12px,3px 15px,0 15px)
+}
+#panel.picker[open] #choices .chosen .courseIcon {stroke:var(--tour-gold)}
+#panel.picker[open] #choices .chosen strong {color:var(--tour-gold)}
+#panel.picker[open] #choices strong {
+ font:400 clamp(15px,2.25vmin,20px)/1.1 var(--pixel);letter-spacing:0;text-transform:uppercase;
+ overflow-wrap:anywhere;text-wrap:balance
+}
+#panel.picker[open] #choices .time {
+ font:400 14px/1 var(--pixel);color:var(--tour-gold);letter-spacing:0
+}
+#panel.picker[open] #choices small,#panel.picker[open] .credit {color:var(--tour-sub)}
+#panel.picker[open] #choices small:first-child,#panel.picker[open] .credit a {color:var(--tour-mint)}
+@media (hover:hover) {
+ #panel.picker[open] #choices button:not(.chosen):hover {border-color:var(--tour-mint)}
+}
+
+/* Championship. Teal selections and a second trace in ivory keep the
+   comparison readable when both drivers share the same team colour. */
+#panel.championship[open] {
+ --ch-dim:var(--tour-sub);--ch-rule:#425d7c;--ch-raised:var(--tour-high);--ch-red:var(--tour-mint)
+}
+#panel.championship[open] .ch-tabs button {
+ font:400 clamp(12px,3.35vw,19px)/1.12 var(--pixel);letter-spacing:0;min-width:0;padding-inline:1px
+}
+#panel.championship[open] .ch-bottom .ch-new {padding:5px 10px}
+#panel.championship[open] .ch-main .ch-stats {
+ border-radius:0;background:var(--tour-ink);box-shadow:inset 0 2px #0b1420,0 2px #456489
+}
+#panel.championship .ch-main .ch-stats>div+div {border-left:2px solid var(--tour-mid)}
+#panel.championship .ch-main .ch-stats small {letter-spacing:0;color:var(--tour-sub)}
+#panel.championship .ch-main .ch-stats strong,
+#panel.championship .ch-main .ch-id strong,#panel.championship .ch-victor strong {
+ font:400 clamp(22px,3.5vmin,32px)/1.12 var(--pixel);text-transform:uppercase;color:var(--tour-text)
+}
+#panel.championship .ch-main .ch-stats strong {font-size:clamp(19px,3.1vmin,28px)}
+#panel.championship .ch-main .ch-stats>div:first-child strong,
+#panel.championship .ch-form .ch-podium em {color:var(--tour-gold)}
+#panel.championship .ch-main .ch-form b,#panel.championship .ch-winner b,
+#panel.championship .ch-round :is(b,.ch-finish) {
+ font:400 clamp(15px,2.35vmin,21px)/1.1 var(--pixel);text-transform:uppercase
+}
+#panel.championship .ch-profile .ch-copy {color:var(--tour-text)}
+#panel.championship .ch-profile .ch-copy b,#panel.championship .ch-scroll .ch-me,
+#panel.championship .ch-scroll tr.ch-self b,#panel.championship #ch-label b {color:var(--tour-mint)}
+#panel.championship .ch-victor {
+ color:var(--tour-ink);background:var(--tour-grid),var(--tour-gold);
+ box-shadow:var(--tour-go);border:2px solid var(--tour-ink)
+}
+#panel.championship .ch-victor strong {color:inherit}
+#panel.championship .ch-scroll,#panel.cabinet.log .cbScroll,#worldTimes .wrRows {
+ scrollbar-color:#6587a8 var(--tour-ink);border-radius:0
+}
+#panel.championship .ch-scroll {
+ background:var(--tour-ink);border:2px solid var(--tour-ink);box-shadow:0 2px #456489
+}
+#panel.championship .ch-scroll th {
+ background:var(--tour-high);color:var(--tour-text);
+ font:400 clamp(12px,1.9vmin,16px)/1.1 var(--pixel);text-transform:uppercase;letter-spacing:0
+}
+#panel.championship .ch-scroll th:not(:last-child) {border-right:2px solid var(--tour-mid)}
+#panel.championship .ch-scroll tbody tr:nth-child(odd),#panel.championship .ch-scroll .ch-round:nth-child(odd) {background:#1a2c45}
+#panel.championship .ch-scroll tbody tr.ch-rival {background:#2e4059;box-shadow:inset 4px 0 var(--tour-text)}
+#panel.championship .ch-scroll tbody tr.ch-self,#panel.championship .ch-scroll .ch-round.ch-next {
+ background:#194b50;box-shadow:inset 4px 0 var(--tour-mint);color:var(--tour-text)
+}
+#panel.championship .ch-scroll :is(td:first-child,td:last-child,.ch-count) {
+ font:400 clamp(14px,2.2vmin,18px)/1.1 var(--pixel)
+}
+#panel.championship .ch-line {background:var(--tour-ink)}
+#panel.championship #ch-trace svg {shape-rendering:crispEdges;stroke-linecap:square}
+#panel.championship #ch-trace path:nth-child(2) {stroke:var(--tour-text)}
+#panel.championship #ch-trace path:last-child {stroke:var(--tour-mint)}
+#panel.championship #ch-trace:after {background:var(--tour-mint);border:2px solid var(--tour-ink);border-radius:0}
+
+/* World timing tower. Reserve the right column for full millisecond timings. */
+#worldTimes {
+ --ink:var(--tour-ink);--gold:var(--tour-gold);--cyan:var(--tour-mint);
+ --cols:clamp(50px,9vw,82px) minmax(0,1fr) clamp(98px,20vw,148px)
+}
+#worldTimes::backdrop {background:#101929cf;backdrop-filter:none}
+#worldTimes .wrHeader {background:var(--tour-high);box-shadow:var(--tour-key)}
+#worldTimes .wrHeader:before {
+ transform:none;right:0;top:0;height:100%;width:38%;opacity:.14;
+ background:repeating-conic-gradient(var(--tour-text) 0 25%,transparent 25% 50%) 0 0/20px 20px
+}
+#worldTimes .wrHeader h2 {font-size:clamp(20px,5.85vmin,34px)}
+#worldTimes .wrHeader svg,#worldTimes .wrHeader button svg,#worldTimes .wrMessage>svg {filter:none;transform:none}
+#worldTimes .wrNav,#worldTimes .wrRow {background:var(--tour-mid);border-color:var(--tour-ink)}
+#worldTimes .wrNav [role=group],#worldTimes .wrSelect select {
+ border-radius:0;background:var(--tour-ink);color:var(--tour-text);border-color:var(--tour-high)
+}
+#worldTimes .wrSelect select {font-family:var(--pixel);font-weight:400;text-transform:uppercase}
+#worldTimes .wrSheet {background:var(--tour-ink)}
+#worldTimes .wrLabels,#worldTimes .wrForm label,#worldTimes .wrPages {
+ font:400 clamp(13px,2vmin,17px)/1.1 var(--pixel);text-transform:uppercase;
+ color:var(--tour-sub);letter-spacing:0
+}
+#worldTimes .wrRow:nth-child(even) {background:#1a2c45}
+#worldTimes .wrPlace,#worldTimes .wrFoot>strong,#worldTimes time {
+ font:400 clamp(15px,3.5vmin,22px)/1.15 var(--pixel);letter-spacing:0;color:var(--tour-text)
+}
+#worldTimes .wrPlace:is([data-place="1"],[data-place="2"],[data-place="3"]) {
+ transform:none;border-radius:0;color:var(--tour-ink);
+ box-shadow:0 2px #101929,inset 0 2px #fff8,inset 0 -2px #10192942
+}
+#worldTimes .wrPlace[data-place="1"] {background:var(--tour-gold)}
+#worldTimes .wrPlace[data-place="2"] {background:#cee2f0}
+#worldTimes .wrPlace[data-place="3"] {background:#eb9b63}
+#worldTimes .wrRow em {background:var(--tour-ink);border-radius:0}
+#worldTimes .wrRow.wrMine {background:var(--tour-mint);color:var(--tour-ink);box-shadow:var(--tour-pressed)}
+#worldTimes .wrMine time,#worldTimes .wrMine .wrPlace {color:var(--tour-ink)}
+#worldTimes .wrFoot {background:var(--tour-high);box-shadow:inset 0 2px #52749a;color:var(--tour-text)}
+#worldTimes .wrFoot time,#worldTimes .wrFoot>strong {color:var(--tour-gold)}
+#worldTimes .wrForm input {background:var(--tour-text);color:var(--tour-ink);border-radius:0}
+#worldTimes .wrSpin svg {animation-timing-function:steps(8,end)}
+
+/* Driver record. The shelf keeps the original medal art and map shapes. */
+#panel.log.cabinet[open] {--night:var(--tour-ink)}
+#panel.log.cabinet[open]>h2#panelTitle {font-size:clamp(20px,4.8vmin,36px)}
+#panel.log.cabinet .cbStat,#panel.log.cabinet .cbVenue {
+ border-radius:0;background:var(--tour-high);box-shadow:var(--tour-key);
+ color:var(--tour-sub);border-color:var(--tour-ink)
+}
+#panel.log.cabinet .cbStat:first-child {color:var(--tour-ink);background:var(--tour-gold);box-shadow:var(--tour-go)}
+#panel.log.cabinet .cbStat b,#panel.log.cabinet :is(.cbGoal b,.cbName b,.cbVenue b,.cbRank,.cbScore,.cbEmpty strong) {
+ font:400 clamp(16px,3.2vmin,28px)/1.08 var(--pixel);letter-spacing:0;
+ text-transform:uppercase;color:var(--tour-text);text-shadow:none
+}
+#panel.log.cabinet .cbStat:first-child b {color:var(--tour-ink);text-shadow:none}
+#panel.log.cabinet .cbStat b {max-width:100%;overflow:hidden;text-overflow:ellipsis}
+#panel.log.cabinet :is(.cbGoal b,.cbScore,.cbCircuit b:nth-child(4)) {color:var(--tour-gold)}
+#panel.log.cabinet :is(.cbName small,.cbScore.zero,.cbHead,.cbGrid,.cbEmpty span,.cbLegacy) {color:var(--tour-sub)}
+#panel.log.cabinet .cbDelta.up {color:var(--tour-mint)}
+#panel.log.cabinet .cbDelta.down {color:#ff8a70}
+#panel.log.cabinet .cbMedal,#panel.log.cabinet .toy {
+ filter:none;transform:none;shape-rendering:crispEdges;image-rendering:pixelated
+}
+#panel.log.cabinet .cbMedal text {font:400 38px var(--pixel);stroke-width:4px}
+#panel.log.cabinet .cbScroll {background:var(--tour-ink);border-color:var(--tour-ink)}
+#panel.log.cabinet :is(.cbResult,.cbCircuit):nth-child(odd) {background:var(--tour-mid)}
+#panel.log.cabinet .cbResult {border-color:var(--tour-ink)}
+#panel.log.cabinet .cbEmpty {background:var(--tour-grid),var(--tour-ink)}
+#panel.log.cabinet :is(.cbGoal,.cbCircuit.cbHead) {
+ background:var(--tour-high);box-shadow:0 2px var(--tour-ink),inset 0 2px #52749a
+}
+#panel.log.cabinet .cbGoal progress {border-radius:0;background:var(--tour-ink);accent-color:var(--tour-mint)}
+#panel.log.cabinet .cbGoal progress::-webkit-progress-bar {background:var(--tour-ink)}
+#panel.log.cabinet .cbGoal progress::-webkit-progress-value {background:var(--tour-progress)}
+#panel.log.cabinet .cbGoal progress::-moz-progress-bar {background:var(--tour-progress)}
+#panel.log.cabinet .cbShelf {background:var(--tour-mid)}
+#panel.log.cabinet .cbVenue {background:var(--tour-ink);box-shadow:inset 0 2px #0b1420,0 2px #456489}
+#panel.log.cabinet .cbVenue.medalled {background:var(--tour-grid),var(--tour-high);border-color:var(--metal)}
+#panel.log.cabinet .cbVenue b {font-size:clamp(14px,2.15vmin,18px)}
+#panel.log.cabinet .cbVenue .courseIcon {stroke:#708eb3}
+#panel.log.cabinet .cbVenue .cbMedal {animation-timing-function:steps(5,end)}
+
+/* Keep long labels within their original touch zones on small handsets. */
+@media(max-width:515px) {
+ #panel.log.cabinet .cbTabs button {font-size:clamp(12px,3.5vw,16px);padding-inline:1px}
+ #panel.log.cabinet .cbResult .cbScore {font-size:clamp(12px,3.4vw,13px)}
+ #panel.championship[open] .ch-tabs button {font-size:clamp(12px,3.75vw,16px)}
+ #panel.picker:has(#choices) .seg button {font-size:clamp(13px,3.7vw,16px)}
+ #worldTimes time {font-size:16px}
+ #worldTimes .wrNav button {font-size:14px}
+}
+@media(max-height:490px) and (max-width:680px) {
+ #worldTimes:has(.wrPages) .wrHeader h2 {font-size:18px}
+}
+
+/* Weekend, strategy, timing and classification. Keep the original responsive
+   grids and hit areas. A dark well is a readout, a raised face is a control. */
+#panel:is(.setup,.grid,.evPanel,.championship):not(.mobileNew) {
+ --ev-ink:#101929; --ev-gold:#ffcc42; --ev-lagoon:#61e5bc;
+ --ev-paper:#fff6dd; --ev-dim:#c0d3e4; --ev-face:#324e70;
+ --ev-bevel:inset 2px 2px #54759b,inset -2px -3px #1b2d46,0 2px #101929;
+ --ev-well:inset 0 2px #0a111e,0 2px #405c7c;
+ --ev-check:repeating-conic-gradient(#fff6dd 0 25%,transparent 0 50%);
+ --ev-type:normal 400 1rem/1.06 var(--pixel)
+}
+#panel.evPanel:not(.mobileNew) {
+ --green:#61e5bc; --red:#ff8476; --purple:#dfaeff; --yellow:#ffcc42
+}
+#panel:is(.grid,.setup,.evPanel) :is(.eventBox,.evFinish,.evFinishActions,.evBoardTop) svg {
+ stroke-linecap:square;stroke-linejoin:miter;filter:none
+}
+#panel :is(.evVenue,.evVenueName,.evRibbon,.evFacts span,.evCondition,.evOrder>div,.evClosed,.evPits i,.evStats>div),
+#panel.evPanel :is(.sheet,.filmGraph,.legend b:before),
+#panel.results.evPanel :is(.arEarn,.finisher) { border-radius:0 }
+
+/* Map cabinet. A small moving marker stays visible over the coordinate grid. */
+#panel .evVenue {
+ container-type:inline-size;
+ background:
+   linear-gradient(#324e70 1px,transparent 1px) center / 18px 18px,
+   linear-gradient(90deg,#324e70 1px,transparent 1px) center / 18px 18px,
+   #172c49;
+ border:3px solid var(--ev-ink);box-shadow:inset 0 3px #101929,0 2px #486483
+}
+#panel .evVenue:before,#panel .evVenue:after {
+ transform:none;mask:none;inset:9px 9px auto auto;width:14px;height:14px;
+ background:none;border:solid #6c93b1;border-width:3px 3px 0 0
+}
+#panel .evVenue:after {inset:9px auto auto 9px;border-width:3px 0 0 3px}
+#panel .evRibbon {
+ color:var(--ev-gold);background:var(--ev-ink);font:var(--ev-type);font-size:16px;
+ border-left:4px solid var(--ev-gold)
+}
+#panel .evTrace .courseIcon {
+ stroke:var(--ev-paper);stroke-linejoin:round;shape-rendering:crispEdges;
+ filter:drop-shadow(2px 3px #101929)
+}
+#panel .evTrace .courseIcon circle {fill:var(--ev-gold);stroke:var(--ev-ink);stroke-width:1}
+#panel .evVenueName {
+ background:var(--ev-ink);padding:9px 12px 7px;gap:2px;border-top:2px solid #4c6889
+}
+#panel .evVenueName:after {
+ inset:0 0 0 auto;width:26%;height:100%;transform:none;mask:none;
+ background:var(--ev-check) 0 0/18px 18px;opacity:.09
+}
+#panel .evVenueName small {color:var(--ev-lagoon);font-size:11px;letter-spacing:.09em}
+#panel .evVenueName strong,#panel .evPole strong {
+ font:var(--ev-type);font-size:clamp(16px,8cqw,31px);color:var(--ev-paper);
+ text-shadow:none;-webkit-text-stroke:0
+}
+#panel .evFacts {font:var(--ev-type);font-size:clamp(15px,2.45vw,22px);color:var(--ev-paper)}
+#panel .evFacts span {background:var(--ev-ink);box-shadow:var(--ev-well)}
+#panel .evStints,#panel .evPits {color:var(--ev-dim)}
+#panel .evStints svg {color:var(--ev-lagoon)}
+
+/* The difficulty gauge is also legible without its green, amber and red. */
+#panel .evRange button,#panel.evPanel .evChip,#panel.evPanel .evTabs button,
+#panel.evPanel .evMenu button:is(.sub,.evChip),#panel .evPlaces .evTools button.textBtn,
+#panel .evPole {
+ border-color:var(--ev-ink);border-radius:0;background:var(--ev-face);
+ box-shadow:var(--ev-bevel);color:var(--ev-paper);text-shadow:none;-webkit-text-stroke:0;
+ font:var(--ev-type);font-size:clamp(15px,2.3vw,22px);text-transform:uppercase;letter-spacing:0;
+ transition:none
+}
+#panel .evRange button {--level:var(--ev-lagoon);position:relative;font-size:clamp(20px,3vw,26px)}
+#panel .evRange button:nth-child(2) {--level:var(--ev-gold)}
+#panel .evRange button:nth-child(3) {--level:#ff7561}
+#panel .evRange button[aria-pressed=true] {
+ border-color:var(--ev-gold);background:#192c43;transform:none;color:var(--ev-gold);
+ box-shadow:inset 2px 2px var(--ev-ink),0 2px var(--ev-ink)
+}
+#panel .evRange button[aria-pressed=true]:after {
+ content:'';position:absolute;top:0;right:0;width:5px;height:5px;background:var(--ev-gold);
+ box-shadow:-5px 0 var(--ev-gold),0 5px var(--ev-gold)
+}
+#panel .evRange button span {filter:none;align-items:end;gap:3px}
+#panel .evRange button span i {
+ clip-path:none;width:11px;height:8px;background:#101929;
+ box-shadow:inset 0 -2px #10192940,0 2px #101929
+}
+#panel .evRange button span i:nth-child(2) {height:13px}
+#panel .evRange button span i:nth-child(3) {height:18px}
+#panel .evRange button span i.lit {background:var(--level)}
+#panel:not(.mobileNew) button.evGo,#panel.results.evPanel:not(.mobileNew) .ch-result button.ch-go {
+ background:var(--ev-gold);border-color:var(--ev-ink);border-radius:0;
+ box-shadow:inset 3px 3px #fff39d,inset -3px -4px #d18321,0 3px var(--ev-ink);
+ color:var(--ev-ink);font:var(--ev-type);font-size:clamp(21px,3.4vw,30px);letter-spacing:0;
+ -webkit-text-stroke:0;text-shadow:none;transition:none
+}
+#panel:not(.mobileNew) button.evGo svg,#panel.results.evPanel .ch-result .ch-go svg {color:var(--ev-ink)}
+#panel :is(.eventBox,.evFinishActions,.evAnalysis,.evBack) button:active,
+#panel .evRange button[aria-pressed=true]:active {transform:translateY(2px)}
+
+/* Separate, stepped sidewalls keep each compound readable at thumb size. */
+#panel .evRange.evRubber {--ev-ink:#101929}
+#panel .evRange.evRubber button {
+ font:var(--ev-type);font-size:clamp(15px,2.1vw,20px);text-transform:uppercase
+}
+#panel .evRubber button b {font-weight:400}
+#panel .evRubber button em {color:var(--ev-dim);font-size:11px}
+#panel .evRubber .ring {
+ --disc:polygon(30% 0,70% 0,70% 7%,85% 7%,85% 15%,93% 15%,93% 30%,100% 30%,100% 70%,93% 70%,93% 85%,85% 85%,85% 93%,70% 93%,70% 100%,30% 100%,30% 93%,15% 93%,15% 85%,7% 85%,7% 70%,0 70%,0 30%,7% 30%,7% 15%,15% 15%,15% 7%,30% 7%);
+ position:relative;isolation:isolate;border-radius:0;border:none;box-shadow:none;
+ clip-path:var(--disc);background:#060d18;
+ font:var(--ev-type);font-size:21px;width:2.2em;height:2.2em;letter-spacing:0
+}
+#panel .evRubber .ring:before,#panel .evRubber .ring:after {
+ content:'';position:absolute;inset:3px;background:var(--tyre);z-index:-1;clip-path:var(--disc)
+}
+#panel .evRubber .ring:after {inset:6px;background:var(--ev-ink)}
+#panel.evPanel :is(.evPitCall,.sheet) .ring {
+ border-radius:0;clip-path:polygon(3px 0,calc(100% - 3px) 0,calc(100% - 3px) 3px,100% 3px,100% calc(100% - 3px),calc(100% - 3px) calc(100% - 3px),calc(100% - 3px) 100%,3px 100%,3px calc(100% - 3px),0 calc(100% - 3px),0 3px,3px 3px);
+ font-family:var(--pixel);font-style:normal;font-weight:400;background:var(--ev-ink)
+}
+#panel .evStart small {color:var(--ev-paper)}
+#panel .evPole strong {color:var(--ev-gold);font-size:clamp(28px,4.5vw,42px)}
+#panel .evPole span {font:var(--ev-type);font-size:clamp(18px,2.5vw,27px)}
+#panel .evPole svg,#panel .evPlaces .evTools svg {color:var(--ev-lagoon)}
+#panel .evOrder>div {background:var(--ev-ink);color:var(--ev-paper)}
+#panel .evOrder .mine {color:var(--ev-ink);background:var(--ev-gold)}
+#panel .evOrder b,#panel .evPits i {font:var(--ev-type);font-size:18px}
+#panel .evOrder time {font:var(--ev-type);font-size:16px}
+#panel .evPlaces .evTools button.textBtn {font-size:clamp(14px,1.9vw,17px)}
+#panel .evPits i {color:var(--ev-ink);box-shadow:inset 0 -3px #10192945}
+#panel .evPits>div:after {background:var(--ev-ink);border-radius:0}
+
+/* Paused race, pit strategy and timing pages. */
+#panel.evPanel .evChip svg,#panel.evPanel .evMenu button svg {color:var(--ev-lagoon);filter:none}
+#panel.evPanel .evMenu button:is([data-do=home],[data-do=retry],[data-do=seasonHub]) {
+ background:#263e5c;box-shadow:inset 2px 2px #446384,inset -2px -3px #17263e,0 2px #101929
+}
+#panel.evPanel .evMenu [data-do=retry] svg {color:#ff8476}
+#panel.evPanel :is(.evMenu,.evBoardTop) button.evWorld {color:var(--ev-gold)}
+#panel.evPanel .evWorld svg {color:var(--ev-gold)}
+#panel.evPanel .evCondition,#panel.evPanel .evClosed,#panel.evPanel .filmGraph,
+#panel.evPanel .evStats>div,#panel.results.evPanel .arEarn {
+ background:var(--ev-ink);box-shadow:var(--ev-well);color:var(--ev-paper)
+}
+#panel.evPanel .evCondition b,#panel.evPanel .evClosed b {font:var(--ev-type);font-size:22px}
+#panel.evPanel .evCondition i {
+ border-radius:0;box-shadow:none;
+ background:repeating-linear-gradient(to right,transparent 0 calc(10% - 3px),#101929 calc(10% - 3px) 10%),
+   linear-gradient(to right,var(--tone) var(--value),#324e70 0)
+}
+#panel.evPanel .evTabs button {font-size:clamp(15px,2vw,20px)}
+#panel.evPanel .evTabs button[aria-pressed=true] {
+ background:var(--ev-lagoon);color:var(--ev-ink);box-shadow:inset 2px 2px #abffdc,inset -2px -3px #269782,0 2px #101929
+}
+#panel.evPanel.board .sheet {
+ background:#192b43;border:2px solid var(--ev-ink);scrollbar-color:#527599 #101929
+}
+#panel.evPanel .sheet th,#panel.board.evPanel .sheet table:has(th:nth-child(7)) thead {
+ background:var(--ev-ink);color:var(--ev-dim)
+}
+#panel.board.evPanel .sheet td:first-child {font:var(--ev-type);font-size:17px}
+#panel.evPanel .sheet tbody tr:nth-child(even) {background:#223652}
+#panel.evPanel .sheet tbody tr.myRow {
+ background:#324e70;box-shadow:inset 4px 0 var(--ev-gold);color:var(--ev-gold)
+}
+#panel.evPanel .filmGraph path {stroke:var(--ev-lagoon)}
+#panel.evPanel .evBack span,#panel.board.evPanel .stat {color:var(--ev-dim)}
+
+/* Classification. Results remain in their original order, with the team
+   stripe on the lower edge and a medal-coloured pixel flag at the top. */
+#panel.results.evPanel.evMedal {background:#223652}
+#panel.results.evPanel:before {
+ inset:0 0 auto auto;width:28%;height:56px;mask:none;opacity:.07;
+ background:var(--ev-check) top right / 16px 16px
+}
+#panel.results.evPanel h2 .evPlace,#panel.results.evPanel.evMedal h2 .evPlace {
+ color:var(--ev-gold);border-right:3px solid #54759b
+}
+#panel.results.evPanel h2 svg {filter:none}
+#panel.results.evPanel h2 small {
+ color:var(--ev-dim);font:var(--ev-type);font-size:clamp(15px,2.2vw,23px);
+ letter-spacing:0;text-shadow:none
+}
+#panel.results.evPanel .finisher {
+ --medal:#c0d3e4;background:var(--ev-face);box-shadow:inset 0 3px #54759b,0 2px var(--ev-ink);
+ border-color:var(--ev-ink);border-bottom-color:var(--team)
+}
+#panel.results.evPanel .finisher:last-child {--medal:#ffa45c}
+#panel.results.evPanel .finisher.winner {
+ --medal:var(--ev-gold);background:#263f5f;
+ box-shadow:inset 0 4px var(--ev-gold),0 2px var(--ev-ink)
+}
+#panel.results.evPanel .finisher:before,#panel.results.evPanel .finisher:after {
+ inset:9px auto auto 4px;width:16%;height:16px;transform:none;opacity:.65;
+ background:repeating-conic-gradient(var(--medal) 0 25%,transparent 0 50%) 0 0/12px 12px
+}
+#panel.results.evPanel .finisher:after {left:auto;right:4px}
+#panel.results.evPanel .finisher b {
+ font:var(--ev-type);font-size:clamp(24px,4vw,36px);-webkit-text-stroke:0;
+ text-shadow:0 3px var(--ev-ink);z-index:auto
+}
+#panel.results.evPanel .finisher canvas {filter:drop-shadow(0 3px #101929);image-rendering:pixelated}
+#panel.results.evPanel .finisher span {font:var(--ev-type);font-size:clamp(15px,2.05vw,22px);color:var(--ev-paper)}
+#panel.results.evPanel .finisher.you span,#panel.results.evPanel .arEarn .arCoins {color:var(--ev-gold)}
+#panel.results.evPanel .finisher small,#panel.evPanel .evStats small {color:var(--ev-dim)}
+#panel.results.evPanel .arEarn span:last-child {color:var(--ev-lagoon)}
+#panel.evPanel .evStats strong {font:var(--ev-type);font-size:clamp(18px,2.8vw,30px)}
+#panel.evPanel .evFast {color:var(--purple)}
+#panel.evPanel .evFast b {font:var(--ev-type);font-size:16px}
+#panel.evPanel .evAnalysis button.evChip {font-size:clamp(14px,1.95vw,19px)}
+#panel.evPanel .evFinishActions,#panel.results.evPanel .ch-result {border-top-color:#486483}
+#panel.results.evPanel .ch-result b {font:var(--ev-type);font-size:22px}
+#panel.results.evPanel .ch-result progress {border-radius:0;background:var(--ev-ink);accent-color:var(--ev-lagoon)}
+#panel.results.evPanel .ch-result progress::-webkit-progress-bar {background:var(--ev-ink)}
+#panel.results.evPanel .ch-result progress::-webkit-progress-value {background:var(--ev-lagoon)}
+
+/* The podium presentation retains the animated driver, cars and fireworks.
+   A dusk skyline replaces the light beams behind them. */
+dialog.ceremony {
+ --ink:#101929;--paper:#fff6dd;--sun:#ffcc42;--ceremony-type:normal 400 1rem/1 var(--pixel);
+ --sky:#324e70;--horizon:#497698;
+ font:var(--ceremony-type);color:var(--paper);background:var(--ink)
+}
+dialog.ceremony.tookGold {--sky:#653e6a;--horizon:#ba5c54}
+dialog.ceremony.tookPoints {--sky:#24576a;--horizon:#3f8887}
+dialog.ceremony::backdrop {background:var(--ink)}
+.ceremony .stageBackdrop {
+ inset:0;animation:none;
+ background:linear-gradient(#1b2941 0 16%,#223652 16% 28%,var(--sky) 28% 50%,var(--horizon) 50% 72%,var(--ink) 72%)
+}
+.ceremony .stageBackdrop:before,.ceremony .stageBackdrop:after {
+ content:'';position:absolute;inset:34% 0 0;
+ background:
+   repeating-linear-gradient(#101929 0 6px,transparent 6px 10px),
+   repeating-linear-gradient(90deg,#101929 0 8px,#324e70 8px 12px,#101929 12px 20px,#4b6586 20px 24px);
+ clip-path:polygon(0 28%,7% 28%,7% 41%,12% 41%,12% 19%,15% 19%,15% 12%,18% 12%,18% 19%,21% 19%,21% 32%,28% 32%,28% 50%,34% 50%,34% 26%,43% 26%,43% 13%,47% 13%,47% 3%,49% 3%,49% 13%,52% 13%,52% 32%,61% 32%,61% 38%,72% 38%,72% 8%,80% 8%,80% 22%,88% 22%,88% 41%,91% 41%,91% 18%,96% 18%,96% 36%,100% 36%,100% 100%,0 100%)
+}
+.ceremony .stageBackdrop:after {
+ inset:auto 0 0;height:22%;clip-path:none;border-top:4px solid var(--ink);
+ background:linear-gradient(#46698d 0 4px,#223652 4px 12%,#101929 12% 20%,#192b44 20% 50%,#101929 50%)
+}
+.ceremony .beam {display:none}
+.ceremony .cheerBars {
+ opacity:.18;mask:none;inset:0 0 auto;height:20px;
+ background:repeating-conic-gradient(#fff6dd 0 25%,transparent 0 50%) 0 0/20px 20px
+}
+.ceremony canvas {image-rendering:pixelated}
+.ceremony .victorImage canvas {
+ filter:drop-shadow(3px 0 var(--ink)) drop-shadow(-3px 0 var(--ink)) drop-shadow(0 -3px var(--ink)) drop-shadow(0 5px var(--ink))
+}
+.ceremony .prizeCopy,.ceremony .podiumSteps {filter:none}
+.ceremony .dashCar canvas {filter:drop-shadow(0 5px var(--ink))}
+.ceremony .cupArt {shape-rendering:crispEdges;filter:drop-shadow(0 4px var(--ink))}
+.ceremony .prizeCopy .venueBand,.ceremony .whoWon {
+ transform:none;border-radius:0;font:var(--ceremony-type);font-size:min(4.6dvh,2.45vw);
+ background:var(--ink);color:var(--paper);animation-name:pxAwardIn;animation-timing-function:steps(12)
+}
+.ceremony .prizeCopy>strong,.ceremony .takenPts {
+ font:var(--ceremony-type);font-size:min(9dvh,5.5vw);color:var(--prize);
+ -webkit-text-stroke:0;text-shadow:0 .07em var(--ink),.045em 0 var(--ink),-.045em 0 var(--ink)
+}
+.ceremony.tookGold .prizeCopy>strong {font-size:min(14dvh,8.1vw);color:var(--sun)}
+.ceremony.tookPoints .prizeCopy>strong {font-size:min(8.5dvh,4.8vw);color:#61e5bc}
+.ceremony .takenPts {color:var(--paper);font-size:min(8dvh,5.3vw)}
+.ceremony .whoWon {
+ font-size:min(6.1dvh,3.4vw);background:#324e70;box-shadow:inset 0 3px #54759b,inset 0 -3px #223652
+}
+.ceremony .stepBox {
+ border-radius:0;background:#223652;
+ box-shadow:inset 0 5px var(--medal),inset 3px 0 #486483,inset -3px 0 #192b43
+}
+.ceremony .stepBox.focusStep {
+ outline:none;background:#324e70;box-shadow:inset 0 6px var(--medal),inset 3px 0 #54759b,inset -3px 0 #223652
+}
+.ceremony .stepBox b,.ceremony .stepBox span {
+ font:var(--ceremony-type);font-size:min(4.4dvh,2.55vw);-webkit-text-stroke:0;
+ color:var(--paper);text-shadow:0 2px var(--ink)
+}
+.ceremony .stepBox span {font-size:min(10dvh,6vw);color:var(--medal)}
+.ceremony .stepBox.place1 span {font-size:min(15dvh,8vw)}
+dialog.ceremony .skipAward {
+ background:#324e70;color:var(--paper);border:3px solid var(--ink);border-radius:0;
+ font:var(--ceremony-type);font-size:clamp(16px,4.2dvh,29px);
+ box-shadow:inset 2px 2px #54759b,inset -2px -3px #1b2d46,0 2px var(--ink)
+}
+.ceremony .sweepFlag {
+ transform:none;animation-name:pxSweep;animation-timing-function:steps(18);
+ background:repeating-conic-gradient(#101929 0 25%,#fff6dd 0 50%) 0 0/20vmin 20vmin
+}
+@keyframes pxSweep {from{transform:translateX(-100%)}to{transform:translateX(110%)}}
+@keyframes pxAwardIn {from{transform:translateX(-100vw)}}
+@media (orientation:portrait) {
+ .ceremony .prizeCopy>strong,.ceremony.tookPoints .prizeCopy>strong {font-size:10vw}
+ .ceremony.tookGold .prizeCopy>strong {font-size:14vw}
+ .ceremony .prizeCopy .venueBand {font-size:4.4vw}
+ .ceremony .whoWon {font-size:5.3vw}
+ .ceremony .takenPts {font-size:7.7vw}
+ .ceremony .stepBox b {font-size:4.4vw}
+ .ceremony .stepBox span {font-size:10vw}
+ .ceremony .stepBox.place1 span {font-size:14vw}
+}
+@media(max-height:640px) {
+ #panel .evRibbon {font-size:14px;padding:4px 7px}
+ #panel .evVenueName {padding:5px 9px}
+ #panel .evVenueName strong {font-size:clamp(16px,7.7cqw,25px)}
+ #panel .evRange button {font-size:20px}
+ #panel .evRange.evRubber button {font-size:16px}
+ #panel .evRubber .ring {font-size:16px}
+ #panel .evPole strong {font-size:29px}
+ #panel :is(.evStart small,.evPits,.evStints) {font-size:12px}
+ #panel:not(.mobileNew) button.evGo,#panel.results.evPanel:not(.mobileNew) .ch-result button.ch-go {font-size:22px}
+ #panel.evPanel .evMenu button:is(.sub,.evChip),#panel.evPanel .evChip {font-size:clamp(15px,2.1vw,19px)}
+ #panel.evPanel .evCondition b {font-size:19px}
+ #panel.evPanel .evStats strong {font-size:clamp(17px,2.7vw,25px)}
+ #panel.results.evPanel .finisher b {font-size:clamp(21px,6.3dvh,30px)}
+ #panel.results.evPanel .finisher span {font-size:clamp(14px,2.06vw,18px)}
+}
+@media(max-width:735px) {
+ #panel .evPits i,#panel .evOrder b {font-size:16px}
+ #panel .evOrder time {font-size:14px}
+ #panel.evPanel .evMenu button:is(.sub,.evChip),#panel.evPanel .evTabs button {font-size:clamp(14px,3.8vw,17px)}
+ #panel .evPlaces .evTools button.textBtn {font-size:14px}
+ #panel.results.evPanel h2 small {font-size:14px}
+ #panel.results.evPanel .evFinishActions button.evGo {font-size:19px}
+ #panel.evPanel .evAnalysis button.evChip {font-size:14px;gap:3px}
+ #panel.evPanel .evFast b {font-size:14px}
+}
+@media(orientation:landscape) and (max-width:715px),(max-width:365px) {
+ #panel.evPanel .evAnalysis button.evChip svg {display:none}
+ #panel .evRange.evRubber button {font-size:14px}
+ #panel.evPanel .evMenu button:is(.sub,.evChip) {font-size:14px;gap:3px}
+ #panel.results.evPanel .finisher span {font-size:13px}
+}
+
+/* Tiltally • race instruments. Telecast owns the grid, safe areas and
+   touch targets. Keep the frames outside their measured content boxes. */
+body:is(.race,.qual,.trial) #game.tvLive,
+#turnSchool {
+  --dash-ink:#101929;
+  --dash-face:#223652;
+  --dash-key:#324e70;
+  --dash-text:#fff6dd;
+  --dash-yellow:#ffcc42;
+  --dash-mint:#61e5bc;
+  --dash-red:#ed4740;
+  --dash-highlight:#55779a;
+  --dash-frame:0 0 0 2px var(--dash-ink),0 4px 0 var(--dash-ink);
+  --dash-plate:inset 0 2px var(--dash-key),var(--dash-frame);
+  --dash-button:inset 0 3px var(--dash-highlight),inset 0 -3px #1b2a43,0 2px var(--dash-ink);
+  --dash-primary:inset 0 3px #ffe990,inset 0 -3px #cc8426,0 2px var(--dash-ink);
+  --dash-label:Inter,Arial,sans-serif;
+}
+body:is(.race,.qual,.trial):not(.duo,.film) #game.tvLive {
+  --tv-round:0px;
+  --tv-card:var(--dash-face);
+  --tv-shadow:var(--dash-plate);
+  --tv-gold:var(--dash-yellow);
+}
+
+/* Timing tower. Use the compact face at row height, retaining the team
+   and tyre colours, then use the cartridge face for the race position. */
+body:is(.race,.qual):not(.duo,.film) #game.tvLive header #standing {
+  background:#192942;
+  color:var(--dash-text);
+  box-shadow:var(--dash-frame);
+}
+#game.tvLive #standing .tvHead {
+  background:var(--dash-key);
+  box-shadow:inset 0 2px var(--dash-highlight),inset 0 -2px var(--dash-ink);
+  font:700 clamp(10px,calc(var(--tv-board)*.099),19px)/1 var(--pixel);
+  text-transform:uppercase;
+}
+#game.tvLive #standing .tvHead::before {
+  width:48%;right:0;transform:none;mask-image:none;
+  background:repeating-conic-gradient(#10192950 0 25%,transparent 0 50%) 0 0/14px 14px;
+}
+#standing .tvHead>span {letter-spacing:0;color:var(--dash-text)}
+#standing .tvHead b {font-weight:700;color:var(--dash-yellow);text-shadow:0 2px var(--dash-ink)}
+#standing .tvHead i {font-style:normal;color:var(--dash-text)}
+#game.tvLive #standing .tvEntry {
+  background:none;
+  font:700 var(--tv-code)/1 var(--dash-label);
+  font-variant-numeric:tabular-nums;
+}
+#game.tvLive #standing .tvEntry:nth-child(even) {background:var(--dash-face)}
+#game.tvLive #standing .tvEntry :is(b,i,em,span,time) {
+  font:inherit;
+  border-radius:0;
+  letter-spacing:-.025em;
+  font-variant-numeric:tabular-nums;
+}
+#game.tvLive #standing .tvEntry b {color:#c6d6e8}
+#game.tvLive #standing .tvEntry time {
+  font-size:clamp(8px,min(var(--tv-value),var(--tv-board)*.088),16px);
+  white-space:nowrap;
+}
+#game.tvLive #standing .tvEntry em {font-size:.9em;letter-spacing:-.04em}
+#game.tvLive #standing .tvEntry.tvNear {
+  color:var(--dash-text);background:var(--dash-key);box-shadow:inset 2px 0 var(--dash-mint)
+}
+#game.tvLive #standing .tvEntry.tvNear :is(b,time) {color:var(--dash-mint)}
+#game.tvLive #standing .tvEntry.tvMine {
+  background:var(--dash-yellow);
+  color:var(--dash-ink);
+  box-shadow:inset 0 1px #ffe990,inset 0 -1px #cc8426;
+}
+#game.tvLive #standing .tvEntry.tvMine :is(b,em,time) {color:var(--dash-ink)}
+#game.tvLive #standing .tvEntry:not(.tvMine) .tvDone {color:var(--dash-mint)}
+#game.tvLive #standing .tvEntry:not(.tvMine) .tvBox {color:var(--dash-yellow)}
+@media(min-height:560px) and (min-width:900px) {
+  #game.tvLive #standing .tvEntry i {font-size:.8em}
+}
+
+/* Two close rivals and the central lap clock. */
+#game.tvLive #tvDuels .tvRival {filter:none;color:var(--dash-text)}
+#game.tvLive #tvDuels .tvRival::before {
+  inset:5% 0;transform:none;border-radius:0;
+  box-shadow:inset 0 2px var(--dash-key),0 0 0 2px var(--dash-ink),0 3px var(--dash-ink);
+}
+#game.tvLive #tvDuels .tvRival>b {
+  font:700 min(calc(var(--tv-wing)*.30),calc(var(--tv-bar)*.70))/1 var(--pixel);
+  color:var(--dash-yellow);letter-spacing:-.025em;
+  -webkit-text-stroke:0;transform:none;text-shadow:0 2px var(--dash-ink);
+}
+#game.tvLive #tvDuels .tvRival i {transform:none;border-radius:0}
+#game.tvLive #tvDuels .tvRival strong {color:var(--dash-text);letter-spacing:0}
+#game.tvLive #tvDuels .tvRival time {
+  font:700 clamp(10px,min(var(--tv-wing)*.139,var(--tv-bar)*.34),25px)/1 var(--pixel);
+  letter-spacing:-.02em;
+}
+#game.tvLive #timing .timer small {color:var(--dash-text);letter-spacing:.02em}
+#game.tvLive #timing .timer.best {border-left:2px solid var(--dash-ink)}
+#game.tvLive #timing .timer.best small {color:var(--dash-yellow)}
+body:is(.race,.qual,.trial):not(.duo,.film) #game.tvLive #timing .timer strong {
+  font:700 min(calc(var(--tv-clock)*.092),calc(var(--tv-bar)*.40))/1 var(--pixel);
+  letter-spacing:0;
+  color:var(--dash-text);
+}
+body:is(.race,.qual,.trial):not(.duo,.film) #game.tvLive #timing .timer strong.empty {color:#9fb3ce}
+#game.tvLive #timing #progress {background:var(--dash-yellow)}
+body:is(.race,.qual,.trial):not(.duo,.film) #game.tvLive #splits div {
+  font:700 clamp(8px,min(var(--tv-caps)*.68,var(--tv-clock)*.051),13px)/calc(var(--tv-caps) - 3px) var(--dash-label);
+  font-variant-numeric:tabular-nums;
+  border-radius:0;background:var(--dash-ink);letter-spacing:-.02em;
+}
+#game.tvLive #timing #splits div:is(.purple,.green,.yellow) {box-shadow:inset 0 -2px currentColor}
+#game.tvLive #timing #splits div.active {background:var(--dash-key)}
+
+/* Utility keys and minimap. */
+body:is(.race,.qual,.trial):not(.duo,.film) #game.tvLive header nav button,
+#turnSchool .scStop {
+  border:2px solid var(--dash-ink);border-radius:0!important;
+  background:var(--dash-key);box-shadow:var(--dash-button);color:var(--dash-text);
+  transition:none;
+}
+#game.tvLive header nav button svg,#turnSchool .scStop svg {
+  stroke-linecap:square;stroke-linejoin:miter;shape-rendering:crispEdges;fill:currentColor
+}
+#game.tvLive header nav button:not(#pauseRace) svg {fill:none}
+body:is(.race,.qual,.trial):not(.duo,.film) #game.tvLive header nav button:active,
+#turnSchool .scStop:active {
+  transform:translateY(2px);box-shadow:inset 0 2px var(--dash-ink);
+  background:var(--dash-face);filter:none;
+}
+body:is(.race,.qual):not(.duo,.film) #game.tvLive #locator,
+body.trial:not(.duo,.film) #game.tvLive header #choose {
+  background:var(--dash-face);box-shadow:var(--dash-plate);filter:none;
+  stroke:var(--dash-text);
+}
+
+/* The dial retains its live SVG sweep. The slipstream marker occupies its
+   own raised strip so it never masks the speed or the steering controls. */
+body:is(.race,.qual,.trial):not(.duo,.film) #game.tvLive #speed {
+  clip-path:none;
+  background:var(--dash-face);box-shadow:var(--dash-plate);text-shadow:none;
+  color:#c6d6e8;letter-spacing:.02em;
+  font:700 max(9px,calc(var(--tv-gauge)*.091))/1 var(--dash-label);
+}
+body:is(.race,.qual,.trial):not(.duo,.film) #game.tvLive #speed strong {
+  font:700 calc(var(--tv-gauge)*.295)/1 var(--pixel);
+  color:var(--dash-text);
+}
+#game.tvLive #speed .tvArc {stroke:var(--dash-text)}
+#game.tvLive #speed #tvNeedle {stroke:var(--dash-yellow)}
+#game.tvLive #speed.towing #tvNeedle {stroke:var(--dash-mint)}
+body.race:not(.duo,.film) #game.tvLive #speed.towing .tvSlip {
+  transform:translateX(-50%);border-radius:0;
+  font:700 clamp(8px,calc(var(--tv-gauge)*.115),17px)/1 var(--pixel);
+  color:var(--dash-ink);background:var(--dash-mint);box-shadow:0 0 0 2px var(--dash-ink);
+}
+#game.tvLive #speed .tvSlip path {animation-timing-function:steps(3,end)}
+
+/* Stepped arrows on the same two pads in the lesson and the race. */
+body:is(.race,.qual,.trial):not(.duo,.film) #game.tvLive #touchDrive :is(#leftControl,#rightControl),
+#turnSchool .scPad {
+  border:3px solid var(--dash-ink);border-radius:0;
+  background:var(--dash-key);color:var(--dash-text);
+  box-shadow:var(--dash-button);transition:none;
+}
+#game.tvLive #touchDrive div svg,#turnSchool .scPad svg {display:none}
+#game.tvLive #touchDrive div::before,#turnSchool .scPad::before {
+  content:"";display:block;width:61%;aspect-ratio:12/10;background:currentColor;
+  clip-path:polygon(33.333% 0,50% 0,50% 30%,100% 30%,100% 70%,50% 70%,50% 100%,
+    33.333% 100%,33.333% 90%,25% 90%,25% 80%,16.667% 80%,16.667% 70%,8.333% 70%,
+    8.333% 60%,0 60%,0 40%,8.333% 40%,8.333% 30%,16.667% 30%,16.667% 20%,
+    25% 20%,25% 10%,33.333% 10%);
+}
+#game.tvLive #touchDrive #rightControl::before {transform:scaleX(-1)}
+body:is(.race,.qual,.trial):not(.duo,.film) #game.tvLive #touchDrive :is(#leftControl,#rightControl).pressed,
+#turnSchool .scPad.pressed {
+  color:var(--dash-ink);background:var(--dash-yellow);border-color:var(--dash-ink);
+  box-shadow:inset 0 3px #cc8426,inset 0 -2px #ffe990;
+}
+body:is(.race,.qual,.trial):not(.duo,.film) #game.tvLive #touchDrive :is(#leftControl,#rightControl).pressed {
+  transform:translateY(2px)
+}
+
+/* Tyres, damage and pit strategy. Keep the individual threshold colours
+   supplied by the race and divide each meter into ten discrete cells. */
+body.race:not(.duo,.film) #game.tvLive #pit {
+  container-type:inline-size;
+  background:var(--dash-face);border:0;box-shadow:var(--dash-plate);
+  animation:none;
+}
+#game.tvLive #pitDetail section .ring {
+  border-radius:0;background:var(--dash-ink);
+  font-family:var(--pixel);font-style:normal;font-weight:700;
+}
+#game.tvLive #pit.critical #pitDetail .ring {
+  animation:none;box-shadow:0 0 0 2px var(--dash-red)
+}
+#game.tvLive #pitDetail .health b {color:var(--dash-text)}
+body.race:not(.duo,.film) #game.tvLive #pitDetail .health strong {
+  font:700 min(calc(var(--tv-pit)*.37),6cqi)/1 var(--pixel);
+  letter-spacing:0;
+}
+body.race:not(.duo,.film) #game.tvLive #pitDetail .health i {
+  background:linear-gradient(to right,var(--health) var(--fill),var(--dash-ink) var(--fill));
+  --cells:repeating-linear-gradient(to right,#000 0 calc(10% - 1px),transparent calc(10% - 1px) 10%);
+  -webkit-mask:var(--cells);mask:var(--cells);
+  border-radius:0;
+}
+body.race:not(.duo,.film) #game.tvLive #pit #quickPit {
+  border-radius:0;border-left:2px solid var(--dash-ink);
+  background:var(--dash-yellow);color:var(--dash-ink);
+  box-shadow:inset 0 3px #ffe990,inset 0 -3px #cc8426;
+  transition:none;
+}
+body.race:not(.duo,.film) #game.tvLive #pit:not(.planned,.critical,.advised) #quickPit:enabled {
+  background:var(--dash-yellow);color:var(--dash-ink)
+}
+body.race:not(.duo,.film) #game.tvLive #pit:is(.critical,.advised) #quickPit {
+  background:var(--dash-red);box-shadow:inset 0 2px #ff8673,inset 0 -3px #ac3241
+}
+body.race:not(.duo,.film) #game.tvLive #pit.planned #quickPit {
+  background:var(--dash-mint);color:var(--dash-ink);
+  box-shadow:inset 0 2px #a2f2d4,inset 0 -3px #319582;
+}
+body.race:not(.duo,.film) #game.tvLive #pit #quickPit:disabled {
+  background:var(--dash-key);color:var(--dash-text);box-shadow:none
+}
+body.race:not(.duo,.film) #game.tvLive #pit #quickPit:enabled:active {
+  box-shadow:inset 0 3px var(--dash-ink);transform:none;filter:none
+}
+body.race:not(.duo,.film) #game.tvLive #pit #quickPit span {
+  font:700 clamp(11px,4.25cqi,19px)/1 var(--pixel);letter-spacing:0;
+  text-transform:uppercase;
+}
+body.race:not(.duo,.film) #game.tvLive #pit.planned #quickPit span {
+  font-size:clamp(9px,3.38cqi,15px)
+}
+body.race:not(.duo,.film) #game.tvLive #pit #quickPit kbd {
+  background:var(--dash-ink);color:var(--dash-text);border-radius:0
+}
+body.race:not(.duo,.film) #game.tvLive #pit #pitReason:not(:empty) {
+  font:700 clamp(8px,2.62cqi,12px)/15px var(--dash-label);
+  letter-spacing:-.025em;background:var(--dash-ink);color:var(--dash-text)
+}
+body.race:not(.duo,.film) #game.tvLive #pit.planned #pitReason:not(:empty) {color:var(--dash-mint)}
+body.race:not(.duo,.film) #game.tvLive #pit.critical #pitReason:not(:empty) {color:#ff9a87}
+
+/* Radio messages, timing alerts and automatically driven warm-up. */
+body:is(.race,.qual,.trial):not(.duo,.film) #game.tvLive :is(#notice,#splitPop,#pitSignal:not([hidden]),#lapDiff:not([hidden]),#radioStrip,#outLap) {
+  border:0;border-radius:0;
+  background:var(--dash-face);box-shadow:var(--dash-plate);text-shadow:none;
+}
+#game.tvLive #notice {color:var(--dash-yellow)}
+.flagged #game.tvLive #notice::before {
+  transform:none;
+  background:repeating-conic-gradient(var(--dash-text) 0 25%,var(--dash-ink) 0 50%) 0 0/12px 12px;
+}
+#game.tvLive #radioStrip {color:var(--dash-text);font-family:var(--dash-label)}
+#game.tvLive #radioStrip i b {background:var(--dash-mint);animation-timing-function:steps(4)}
+#game.tvLive #pitSignal small,#game.tvLive #lapDiff.ahead {color:var(--dash-mint)}
+#game.tvLive #pitTicker,#game.tvLive #deltaTime {
+  font-family:var(--pixel);font-style:normal;font-weight:700;letter-spacing:0;text-transform:uppercase;
+}
+#game.tvLive #pitSignal i {
+  background:linear-gradient(to right,var(--dash-mint) var(--progress),var(--dash-ink) var(--progress))
+}
+#game.tvLive #outLap {
+  --signal:var(--dash-red);
+  color:var(--dash-text);font-family:var(--pixel);font-style:normal;font-weight:700;
+}
+#game.tvLive #outLap[data-phase=drive] {--signal:var(--dash-mint)}
+#game.tvLive #outLap :is(b,strong) {font-weight:700;letter-spacing:0}
+#game.tvLive #outLap strong {font-size:.8em}
+#game.tvLive #outLap[data-phase=count] b {background:var(--dash-yellow);color:var(--dash-ink)}
+#game.tvLive #countdown {
+  font-family:var(--pixel);font-style:normal;font-weight:700;
+  color:var(--dash-yellow);-webkit-text-stroke:0;
+  text-shadow:-3px 0 var(--dash-ink),3px 0 var(--dash-ink),0 -3px var(--dash-ink),0 5px var(--dash-ink);
+}
+#game.tvLive #countdown .lights {
+  border:3px solid var(--dash-ink);border-radius:0;background:var(--dash-face);
+  box-shadow:inset 0 2px var(--dash-highlight),0 3px var(--dash-ink)
+}
+#game.tvLive #countdown .lights i {
+  border-color:var(--dash-ink);border-radius:0;background:#4a3449;
+  box-shadow:inset 0 3px #362a3b;transition:none
+}
+#game.tvLive #countdown .lights i.lit {
+  background:var(--dash-red);box-shadow:inset 0 3px #ff9177,inset 0 -3px #ab293b
+}
+
+/* First lap. Match the control language the player sees in the race. */
+#turnSchool {--scInk:var(--dash-ink);color:var(--dash-text)}
+#turnSchool:not([data-phase=drive])::before {background:#10192933}
+#turnSchool .scDock {
+  background:var(--dash-face);border-radius:0;
+  box-shadow:inset 0 3px var(--dash-highlight),inset 0 -3px #18283e,0 4px var(--dash-ink);
+}
+#turnSchool .scGrid {
+  transform:none;border-radius:0;
+  background:repeating-conic-gradient(var(--dash-ink) 0 25%,var(--dash-text) 0 50%) 0 0/18px 18px;
+  box-shadow:0 2px var(--dash-ink);
+}
+#turnSchool .scDock h2 {
+  font:700 clamp(24px,min(5.2vw,8dvh),44px)/1.08 var(--pixel);
+  letter-spacing:0;color:var(--dash-text);-webkit-text-stroke:0;
+  text-shadow:0 3px var(--dash-ink);
+}
+#turnSchool .scDock p {font-family:var(--dash-label);color:var(--dash-text);text-shadow:none}
+#turnSchool .scActions button {
+  background:var(--dash-key);border-radius:0;box-shadow:var(--dash-button);
+  font:700 clamp(17px,2.6vw,23px)/1 var(--pixel);color:var(--dash-text);
+  text-shadow:none;transition:none;
+}
+#turnSchool .scActions .scGo {
+  background:var(--dash-yellow);color:var(--dash-ink);
+  font-size:clamp(19px,3.35vw,29px);box-shadow:var(--dash-primary);
+}
+#turnSchool .scActions button:active {
+  box-shadow:inset 0 3px var(--dash-ink);filter:none;transform:translateY(2px)
+}
+#turnSchool :is(.scScore,.scMetrics,.scCall) {
+  background:var(--dash-face);color:var(--dash-text);
+  border:2px solid var(--dash-ink);border-radius:0;
+  box-shadow:inset 0 2px var(--dash-highlight),0 2px var(--dash-ink);
+}
+#turnSchool .scCall {
+  font:700 clamp(16px,min(2.7vw,5.6dvh),29px)/1.1 var(--pixel);
+  letter-spacing:0;text-transform:uppercase;
+  box-shadow:inset 0 -3px var(--dash-mint),0 2px var(--dash-ink)
+}
+#turnSchool .scCall.scGold {
+  color:var(--dash-yellow);box-shadow:inset 0 -3px var(--dash-yellow),0 2px var(--dash-ink)
+}
+#turnSchool .scCall.scWarn {
+  color:#ffad9c;box-shadow:inset 0 -3px var(--dash-red),0 2px var(--dash-ink)
+}
+#turnSchool .scMetrics {font-family:var(--dash-label);text-transform:uppercase}
+#turnSchool .scMetrics b {font:700 clamp(23px,3.5vw,33px)/1 var(--pixel);color:var(--dash-text)}
+#turnSchool .scMetrics svg {stroke:var(--dash-text)}
+#turnSchool .scMetrics circle {fill:var(--dash-yellow);stroke:var(--dash-ink)}
+#turnSchool .scStar {
+  stroke-linejoin:miter;shape-rendering:crispEdges;fill:var(--dash-key);stroke:#93abc6;
+}
+#turnSchool .scStar.earned {fill:var(--dash-yellow);stroke:#ffe990;filter:none}
+#turnSchool .scStar.missed {fill:var(--dash-ink);stroke:#ac6a6e}
+#turnSchool[data-phase=finish] .scPrize {border-radius:0}
+#turnSchool .scStop svg {fill:var(--dash-text)}
+#turnSchool .scPad.next:not(.pressed) {
+  color:var(--dash-yellow);border-color:var(--dash-ink);
+  box-shadow:inset 0 0 0 3px var(--dash-yellow),0 2px var(--dash-ink)
+}
+@media(prefers-reduced-motion:no-preference) {
+  #turnSchool .scDock,#turnSchool .scScore .earned,#turnSchool .scPrize .earned {
+    animation-timing-function:steps(5,end)
+  }
+  #turnSchool .scPad.waiting:not(.pressed) {animation:dashPrompt .86s steps(1,end) infinite}
+  #turnSchool .scPad.waiting.pressed {animation:none}
+  @keyframes dashPrompt {
+    50% {background:var(--dash-yellow);color:var(--dash-ink);box-shadow:var(--dash-primary)}
+  }
+}
+@media(orientation:landscape) and (max-height:305px) {
+  #turnSchool .scDock h2 {font-size:20px}
+  #turnSchool .scActions button {font-size:16px}
+  #turnSchool .scActions .scGo {font-size:18px}
+}

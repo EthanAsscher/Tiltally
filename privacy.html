@@ -35,9 +35,12 @@
       <p class="lead"><a href="./">Tiltally</a> and <a href="./classic/">Tiltally Classic</a> keep separate game progress in your browser.</p>
 
       <h2>Tiltally Beta racing</h2>
-      <p>The racer saves your driver, garage, upgrades, rewards, results and settings in this browser. Clearing site data also clears your local progress and the random driver key used for Time Trial.</p>
+      <p>The racer saves your driver, garage, upgrades, rewards, results and settings in this browser. Clearing site data also clears your local progress and the random driver keys used for Time Trial and Daily Race.</p>
       <p>World Times sends the circuit, lap time, steering inputs and a random browser key to the Tiltally ranking service. It replays a lap to verify it. Your best times, ranking and public nickname can be seen by other players. The service stores a hash of the driver key and uses temporary counters to limit requests.</p>
       <p>You can change your public name or return to the generated name in World Times. Choose a nickname you are comfortable sharing. Clearing local data does not remove already posted times.</p>
+      <h2>Daily Race</h2>
+      <p>When you enter Daily Race, the game sends a random browser key, your driver nickname, seat, car upgrades, steering inputs and pit calls to Tiltally’s race service. Choose a public nickname in My Driver. Other drivers in your heat can see your racing name, car setup, position, times and results.</p>
+      <p>The service uses a hash of the browser key to reconnect you, replay qualifying laps and keep the race in sync. New entries clear old heats once they are more than two half-hour slots behind. A short-lived counter based on a hash of network address and minute helps limit excessive joins.</p>
       <h2 id="classic">Tiltally Classic</h2>
       <p>Tiltally Classic saves your progress in your browser so you can return to your daily puzzle.</p>
       <h2>What the puzzle saves</h2>
