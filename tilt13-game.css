@@ -5996,7 +5996,7 @@ dialog.ceremony::backdrop{background:#050828}
 /* Last column in a short viewport must never run under the coins or logo. */
 #bayHome #bayRace .arGo strong{color:#142139;text-shadow:0 var(--pip) #ffec99}
 #bayHome #bayRace .arGo:active strong{transform:translateY(1px)}
-#bayHome #bayActions button .toy{height:54%;bottom:40%}
+#bayHome #bayActions button .toy{height:53%;bottom:43%}
 #bayHome #bayActions strong{padding-bottom:1px}
 #bayHome #heatJoin small{font-family:var(--pixel);text-transform:uppercase}
 #bayHome #heatJoin time{color:#ffda57;font:700 1.1em/1 var(--pixel)}
@@ -6014,7 +6014,8 @@ dialog.ceremony::backdrop{background:#050828}
  #bayHome #bayLinks strong{font-size:1.97vw}
 }
 @media(orientation:portrait){
- #bayHome #pilot{clip-path:inset(0 0 39% 0)}
+ #bayHome #pilot{--pilotTop:max(11dvh,calc(env(safe-area-inset-top) + 60px));clip-path:inset(0 0 max(0px,calc(100% + var(--pilotTop) - 45dvh)) 0)}
+ #bayHome:before{content:"";position:absolute;top:44.1%;left:0;right:0;height:1.9%;background:#335678;border-top:3px solid #e5faff;border-bottom:3px solid var(--night);z-index:1;pointer-events:none}
  #bayHome #bayScene{top:55%}
  #bayHome #bayActions button .toy{height:78%;bottom:auto}
  #bayHome #bayRace #heatJoin{left:var(--l)}
@@ -6044,6 +6045,20 @@ dialog.ceremony::backdrop{background:#050828}
 #netFly.netPanel button.netGo,#netFly.netPanel button.on{background:var(--gold);color:var(--night)}
 #netFly.netPanel .netNote{color:var(--foam)}
 #netFly.netPanel button.netLink{color:#d1e2ef;background:#182d49}
+
+/* Compact online setup readout shares the map column, leaving room for the timer. */
+.htHero .htMap{inset:7% 7% 24% 56%}
+#panel.heatLobby .htHero #htBuild{
+ position:absolute;right:3%;bottom:8%;max-width:46%;height:auto;width:auto;min-height:0;padding:3px 5px;
+ display:block;border:0;background:#14283f;color:#bff9e8;font:700 clamp(10px,3.48cqw,13px)/1.15 Inter,sans-serif;
+ letter-spacing:-.02em;white-space:nowrap;box-shadow:none;text-transform:none
+}
+#panel.heatLobby .htHero button#htBuild{border-bottom:2px solid var(--foam);cursor:pointer}
+#panel.heatLobby .htHero button#htBuild:before{content:"";position:absolute;inset:-11px -3px}
+@media(max-width:585px) and (orientation:landscape){
+ #panel.heatLobby .htHero #htBuild{font-size:9px;padding:3px}
+ .htHero .htMap{bottom:30%}
+}
 
 /* Tiltally pit bay. The workshop and pass keep their independent touch
    scrollers and safe-area geometry. This skin only touches those panels. */

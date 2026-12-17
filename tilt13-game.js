@@ -8556,15 +8556,35 @@ const HeatBoard=(()=>{
    '<button type="button" data-net="'+name+'" class="'+(primary?'netGo':'netAlt')+'">'+
    (primary?play:'')+'<span>'+title+'</span></button>';
 
+ // Use the exact effective levels the authority put on this driver's car.
+ // A tap on the setup readout cycles through just the upgrades in use.
+ function effects(mine){
+   const car={development:onlineBuild(mine?.build),damage:0};
+   const lv=k=>partLevel(car,k);
+   const list=[];
+   function percent(label,n){
+     if(Math.abs(n)>.00001)list.push(label+' '+(n>0?'+':'−')+Number((Math.abs(n)*100).toFixed(2))+'%')
+   }
+   percent('Top speed',(1+.006*lv('engine'))*(1+.004*lv('straight'))-1);
+   percent('Turn loss',-.03*lv('corner'));
+   percent('Tyre wear',tyreWearScale(car)-1);
+   percent('Draft',.004*lv('draft')/1.028);
+   if(lv('crew'))list.push('Pit −'+(2.45-pitServiceTime(car)).toFixed(2)+'s');
+   percent('Repair time',-.06*lv('repair'));
+   return list
+ }
  function lobby(heat,me,t,mapSVG,paused){
    const time=clock(heat.startAt);
+   const stats=effects(heat.players.find(p=>p.id===me.id));
+   const setup=stats.length>1?'<button type="button" id="htBuild" aria-label="Online setup. Tap to cycle upgrades." title="'+stats.join(' · ')+'">'+stats[0]+'</button>':
+     '<span id="htBuild">'+(stats[0]||'Stock car')+'</span>';
    return '<div class="htStart">'+flag+
      '<div><b>Local start</b><time datetime="'+new Date(heat.startAt).toISOString()+'">'+escape(time)+'</time></div></div>'+
      '<div class="htLayout">'+
        '<section class="htHero" aria-label="Qualifying">'+
          '<div class="htDial"><b id="heatPhase">Grid locks in</b><strong role="timer" id="heatTimer"></strong>'+
            '<span>6 laps · 1 stop</span></div>'+
-         '<div class="htMap" aria-hidden="true">'+mapSVG(t)+'</div>'+
+         '<div class="htMap" aria-hidden="true">'+mapSVG(t)+'</div>'+setup+
        '</section>'+
        '<div class="htPB"><div><b>Grid</b><strong id="heatPlace"></strong></div>'+
          '<div><b>Verified best</b><strong id="heatBest"></strong></div>'+watch+'</div>'+
@@ -8584,6 +8604,11 @@ const HeatBoard=(()=>{
    if(!list)return;
    const drivers=new Map(heat.players.map(p=>[p.seat,p]));
    const mine=heat.players.find(p=>p.id===me.id);
+   const setup=$('htBuild');
+   if(setup?.tagName==='BUTTON'&&!setup.onclick){
+     const stats=effects(mine);let i=0;
+     setup.onclick=()=>{i=(i+1)%stats.length;set(setup,stats[i])}
+   }
    const place=heat.grid.findIndex(row=>row.seat===mine.seat)+1;
    const present=heat.players.filter(p=>p.connected!==false).length;
    const ai=heat.grid.length-drivers.size;
@@ -9844,6 +9869,7 @@ class DailyRace {
     const record=this.recent[key]={
       position:better?position:old.position,time:better?time:old.time,completed:better?completed:prior,
       best:Math.min(old?.best||Infinity,player.best||Infinity),runs:(old?.runs||0)+1};
+    if(w.network==='daily')record.lastHeat=w.startAt;
     this.saved=this.save('daily',this.recent);
     return daily.result={record,better};
   }
@@ -10729,7 +10755,7 @@ class DriverLog {
     for(const r of Array.isArray(data.recent)?data.recent.slice(0,8):[]){
       if(!r||!slugOK(r.slug)||!position(r.rank)||!position(r.grid)||
         !position(r.seat+1)||!Number.isInteger(r.level)||!RaceEvent.levels[r.level]||
-        !['Grand Prix','Season','Daily practice'].includes(r.mode))continue;
+        !['Grand Prix','Season','Daily practice','Daily Race'].includes(r.mode))continue;
       const {slug,seat,grid,rank,level,mode}=r;
       this.recent.push({slug,seat,grid,rank,level,mode,points:mode==='Daily practice'?0:RaceEvent.points[rank-1]||0})
     }
@@ -10751,7 +10777,8 @@ class DriverLog {
   }
   record(w,mode){
     if(mode==='Championship')mode='Season';
-    if((mode!=='Season'&&mode!=='Grand Prix')||w.online||w.onlineQual||w.network)return;
+    const live=mode==='Daily Race'&&w.online&&w.network==='daily'&&w.done;
+    if(!live&&((mode!=='Season'&&mode!=='Grand Prix')||w.online||w.onlineQual||w.network))return;
     if(!w.player.finished||w.player.dnf||this.seen.has(w.player))return;
     const c=w.player,slug=w.track.slug,rank=w.position;
     if(!slug||!Number.isInteger(rank)||rank<1||rank>RaceEvent.field)return;
@@ -15321,7 +15348,7 @@ function showLog(tab='recent'){
     '<path fill="white" stroke-width="1.5" d="M64 2L67 11L76 14L67 17L64 26L61 17L52 14L61 11Z"/>'+
     '<text x="39" y="48" text-anchor="middle">'+rank+'</text></svg>';
   const empty='<div class="cbEmpty">'+art('start')+'<div><strong>Race for points</strong>'+
-    '<span>Finish in the top 10 in Grand Prix or Championship.</span></div>'+btn('startWeekend','Grand Prix','cbGo')+'</div>';
+    '<span>Finish in the top 10 in a Grand Prix, Championship or Daily Race.</span></div>'+btn('startWeekend','Grand Prix','cbGo')+'</div>';
   const points=n=>'<b class="cbScore'+(n?'':' zero')+'">'+(n?'+'+n:'0')+' pts</b>';
   function recent(){
     const rows=log.recent.map(r=>{
@@ -15653,8 +15680,13 @@ load(chosen);
 Network.init({
  dailyName:()=>inventory.state.pilot.name||read('dailyNick')||(()=>{const nick='Driver '+String(1000+crypto.getRandomValues(new Uint16Array(1))[0]%9000);save('dailyNick',nick);return nick})(),
  dailySeat:()=>seat,dailyBuild:()=>inventory.build(),screen,resume,goHome,read,save,unlock,mapSVG,showMessage,dailyQual,dailyMenu,voiceControl:()=>voiceControl()+radioControl(),launch:launchNetwork,restore,finish(session,self){
-  if(session?.mode==='daily'&&self&&!self.dnf&&self.laps)daily.finish(session);
-  const reward=inventory.finish(session||weekend,true);
+  const completed=session?.mode==='daily'&&self&&!self.dnf&&self.laps;
+  const repeat=completed&&daily.recent[session.daily.key]?.lastHeat===session.startAt;
+  if(completed&&!repeat){
+    daily.finish(session);
+    log.record(session,'Daily Race')
+  }
+  const reward=!repeat&&inventory.finish(session||weekend,true);
   if(reward)panel.querySelector('.netEnd')?.insertAdjacentHTML('beforebegin','<div class="arEarn">+'+reward.xp+' XP · +'+reward.credits+' credits</div>');
   engineer.stop();booth.finish();score.play('flag');motor.update(0,false,0)
 },freeze(value){
