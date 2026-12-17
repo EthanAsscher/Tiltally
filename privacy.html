@@ -14,27 +14,33 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Privacy — Tiltally">
   <meta name="twitter:description" content="How Tiltally saves your progress and preferences in your browser, what sharing does, and how website hosting handles connection data.">
-  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
-  <link rel="icon" type="image/png" href="./favicon.png">
+  <link rel="icon" type="image/svg+xml" href="./classic/favicon.svg">
+  <link rel="icon" type="image/png" href="./classic/favicon.png">
   <link rel="stylesheet" href="./pages.css">
   <link rel="canonical" href="https://tiltally.com/privacy.html">
   <meta property="og:url" content="https://tiltally.com/privacy.html">
-  <meta property="og:image" content="https://tiltally.com/og-image.png">
-  <meta name="twitter:image" content="https://tiltally.com/og-image.png">
+  <meta property="og:image" content="https://tiltally.com/classic/og-image.png">
+  <meta name="twitter:image" content="https://tiltally.com/classic/og-image.png">
 </head>
 <body>
   <div class="page-shell">
     <header class="page-header">
-      <a class="brand" href="./" aria-label="Tiltally home"><img src="./favicon.svg" alt="" width="35" height="35"><span>tiltally<span class="brand-period">.</span></span></a>
+      <a class="brand" href="./" aria-label="Tiltally home"><img src="./classic/favicon.svg" alt="" width="35" height="35"><span>tiltally<span class="brand-period">.</span></span></a>
       <a class="play-link" href="./">Play Tiltally</a>
     </header>
     <main>
       <p class="eyebrow">Your game, on your device</p>
       <h1>Privacy</h1>
-      <p class="updated">Updated 13 December 2026</p>
-      <p class="lead">Tiltally saves your progress in your browser so you can return to your daily puzzle.</p>
+      <p class="updated">Updated 17 December 2026</p>
+      <p class="lead"><a href="./">Tiltally</a> and <a href="./classic/">Tiltally Classic</a> keep separate game progress in your browser.</p>
 
-      <h2>What the game saves</h2>
+      <h2>Tiltally Beta racing</h2>
+      <p>The racer saves your driver, garage, upgrades, rewards, results and settings in this browser. Clearing site data also clears your local progress and the random driver key used for Time Trial.</p>
+      <p>World Times sends the circuit, lap time, steering inputs and a random browser key to the Tiltally ranking service. It replays a lap to verify it. Your best times, ranking and public nickname can be seen by other players. The service stores a hash of the driver key and uses temporary counters to limit requests.</p>
+      <p>You can change your public name or return to the generated name in World Times. Choose a nickname you are comfortable sharing. Clearing local data does not remove already posted times.</p>
+      <h2 id="classic">Tiltally Classic</h2>
+      <p>Tiltally Classic saves your progress in your browser so you can return to your daily puzzle.</p>
+      <h2>What the puzzle saves</h2>
       <p>The game uses your browser’s local storage for your current puzzle, object placements, weighings, completed daily results, statistics and sound preference. The game code does not send these saves to a server.</p>
       <p>Saves belong to the browser, device and website address you use. They do not automatically follow you to another device or a different domain. Private browsing or browser settings may limit how long they remain available.</p>
 
@@ -48,16 +54,16 @@
   <p>The game creates a random code for this browser. When you open the standings, the score service at costguesser.com uses that code to find your rank. When you view a completed daily result, the game sends its date and item outcomes, including any attempt counts, hint flags or round scores used for scoring. Your guesses, answers and practice games stay out of the leaderboard.</p>
   <p>The service stores totals against a hash that changes each week and differs by game. Players can see your generated nickname or chosen username, days played, daily score, tie-breaking statistics and weekly total. If you choose a username, this browser remembers it for this game and sends it when you save it and with future daily results. A repeated name may make you recognizable across weeks. Use a nickname without personal details. You can change it or return to a generated name under Rankings. Changes apply to the current week. The service clears names older than two weeks from their week of play as new scores or name changes arrive. The daily comparison uses aggregate scores. Old results are cleared on new submissions once they are more than 14 days old. Clearing browser data starts a new identity and does not delete earlier submissions. The host receives network details and may use a short-lived hash of the IP address to limit repeated submissions.</p>
   <h2>Accounts, advertising and analytics</h2>
-      <p>The game has no player accounts or payment collection. The homepage includes Google Tag Manager and Google advertising code. Its illustrations and sound effects run within the game.</p>
+      <p>Tiltally Classic has no player accounts or payment collection. The Classic page includes Google Tag Manager and Google advertising code. Its illustrations and sound effects run within the game.</p>
 
       <h2>Website hosting</h2>
       <p>The service hosting this site receives connection and request information needed to serve its pages. Its own privacy practices apply to that information.</p>
       <p>For a version hosted on GitHub Pages, GitHub states that it logs visitors’ IP addresses for security purposes. Read the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub Privacy Statement</a> and <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection">GitHub Pages data collection information</a>.</p>
       <p>If you are using a preview hosted by ChatGPT, see <a href="https://openai.com/policies/privacy-policy/">OpenAI’s Privacy Policy</a> for how that hosting service handles data and any sign-in it requires.</p>
 
-      <div class="page-cta"><a class="play-link" href="./">Play Tiltally</a></div>
+      <div class="page-cta"><a class="play-link" href="./classic/">Play Tiltally Classic</a></div>
     </main>
-    <footer class="page-footer"><span>A fresh mix every day.</span><nav aria-label="Page links"><a href="./">Play</a><a href="./about.html">About</a><a href="./privacy.html" aria-current="page">Privacy</a></nav></footer>
+    <footer class="page-footer"><span>Tiltally</span><nav aria-label="Page links"><a href="./">Race</a><a href="./classic/">Classic</a><a href="./about.html">About</a><a href="./privacy.html" aria-current="page">Privacy</a></nav></footer>
   </div>
 </body>
 </html>
