@@ -11605,7 +11605,9 @@ const Workshop=(()=>{
  const cache=new WeakMap();
  function render(el,look,angle,compact=false){
   const w=el.clientWidth,h=el.clientHeight;if(w<1||h<1)return;
-  const d=el.id==='bayModel'?Math.min(1,320/w):Math.min(devicePixelRatio||1,2,Math.sqrt(1500000/(w*h)));
+  // Match the Customise preview's HiDPI budget on the rotating home car.
+  const pixels=el.id==='bayModel'?1350000:1500000;
+  const d=Math.min(devicePixelRatio||1,2,Math.sqrt(pixels/(w*h)));
   const W=Math.round(w*d),H=Math.round(h*d);
   if(el.width!==W||el.height!==H){el.width=W;el.height=H}
   let c=el.getContext('2d'),data=cache.get(el);

@@ -5864,7 +5864,7 @@ dialog.ceremony::backdrop{background:#050828}
 #bayHome{background:#62b8eb;--pip:clamp(2px,.56vmin,5px)}
 #bayHome .vista{background:none;image-rendering:pixelated}
 #bayHome #bayScene:before{display:none}
-#bayModel,#pilotCanvas,#bayHome .tiltLogo img,.pixelToy{image-rendering:pixelated}
+#pilotCanvas,#bayHome .tiltLogo img,.pixelToy{image-rendering:pixelated}
 #bayHome #pilotCanvas{filter:drop-shadow(2px 2px #101929b8)}
 #bayHome .tiltLogo{transform:none;margin-top:1.6%;width:clamp(128px,min(30vw,56dvh),468px)}
 #bayHome .tiltLogo img{filter:none}
